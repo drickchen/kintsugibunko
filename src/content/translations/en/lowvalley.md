@@ -1,10 +1,11 @@
 ---
 title: A Tourist’s Guide to Rock Bottom
 category: Essays
+author: Ian Chen (消化餅)
 
 hook: A travel guide to the places in life nobody would put on an itinerary.
 shelf_line: A tour of rock bottom, written for you after a seventh failed year of teacher recruitment exams and a full set of seven waitlist spots.
-description: A travel guide to the places in life nobody would put on an itinerary. An essay collection by 消化餅, written after a seventh failed year of teacher recruitment exams and a full set of seven waitlist spots, with no self-help formula on offer. A Traditional Chinese book, available as a pocket paperback and e-book.
+description: A travel guide to the places in life nobody would put on an itinerary. An essay collection by Ian Chen (消化餅), written after a seventh failed year of teacher recruitment exams and a full set of seven waitlist spots, with no self-help formula on offer. A Traditional Chinese book, available as a pocket paperback and e-book.
 
 cover_alt: "Cover of A Tourist’s Guide to Rock Bottom: a boy bending forward with headphones around his neck and a black cat standing on his back, the title handwritten across the picture"
 

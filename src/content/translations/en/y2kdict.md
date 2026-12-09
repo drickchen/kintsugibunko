@@ -1,11 +1,12 @@
 ---
 title: The Dead Slang Revival Dictionary
 category: Dictionary
+editor: Ian Chen (消化餅)
 edition: first edition
 
 hook: A meticulously serious dictionary of magnificently unserious words.
 shelf_line: The words you used to type, which would now get you mistaken for somebody’s parent.
-description: A meticulously serious dictionary of magnificently unserious words. Compiled and edited by 消化餅, it preserves more than 250 expressions from Taiwan’s BBS forums, instant messenger chats and pager codes, with eleven appendices and two sets of plates in a gilt-stamped hardcover. A Traditional Chinese book from Kintsugi Bunko.
+description: A meticulously serious dictionary of magnificently unserious words. Compiled and edited by Ian Chen (消化餅), it preserves more than 250 expressions from Taiwan’s BBS forums, instant messenger chats and pager codes, with eleven appendices and two sets of plates in a gilt-stamped hardcover. A Traditional Chinese book from Kintsugi Bunko.
 
 cover_alt: "Cover of The Dead Slang Revival Dictionary: a black, leather-textured hardcover with the title gilt-stamped vertically and a floppy disk and hourglass motif in the lower right corner"
 
@@ -15,7 +16,7 @@ entries: More than 250 entries, eleven appendices, two sets of plates
 
 feature:
   blurb: More than 250 faded expressions, fished back out of Taiwan’s BBS forums, instant messenger chats and pager codes and arranged by Chinese radical and stroke count. Every entry comes with a formal definition, example sentences, an etymology and a “Dead Slang Revival Index.” The content is absurd; the form is dead serious.
-  meta: Edited by 消化餅．Gilt-stamped hardcover．13 × 19 cm．671 pages．NT$899
+  meta: Edited by Ian Chen (消化餅)．Gilt-stamped hardcover．13 × 19 cm．671 pages．NT$899
   note: "The Zeczec crowdfunding campaign closed with 241 backers, at 288% of its goal."
 
 toc:
