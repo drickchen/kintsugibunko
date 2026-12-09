@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { SITE } from '../site.config';
+import { DEFAULT_LANG, LANGS, LOCALES, getLang, localizePath, stripLang, useT } from '../i18n';
 
 interface Props {
   /** 頁面標題；首頁不給，會用「金繕文庫 Kintsugi Bunko」 */
@@ -31,19 +32,44 @@ const {
   noindex = false,
 } = Astro.props;
 
-const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name} ${SITE.nameEn}`;
+const lang = getLang(Astro.url);
+const t = useT(lang);
+const { htmlLang, ogLocale } = LOCALES[lang];
+
+const fullTitle = title ? `${title}${t.titleSep}${t.siteName}` : `${SITE.name} ${SITE.nameEn}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// 同一頁的各語言版本，讓搜尋引擎把讀者帶到對的語言
+const basePath = stripLang(Astro.url.pathname);
+const alternates = LANGS.map((l) => ({
+  lang: l,
+  hreflang: LOCALES[l].htmlLang,
+  ogLocale: LOCALES[l].ogLocale,
+  href: new URL(localizePath(basePath, l), Astro.site).href,
+}));
+const defaultHref = alternates.find((a) => a.lang === DEFAULT_LANG)!.href;
+
+// 外語頁面另外載入該語言的字體（英文用拉丁字體，引號與撇號才不會變成全形），中文字體留著給原書名與筆名
+const fontFamilies = [
+  ...(lang === 'en' ? ['Noto+Serif:wght@400;500;600', 'Noto+Sans:wght@400;500'] : []),
+  ...(lang === 'ja' ? ['Noto+Serif+JP:wght@400;500;600', 'Noto+Sans+JP:wght@400;500'] : []),
+  ...(lang === 'ko' ? ['Noto+Serif+KR:wght@400;500;600', 'Noto+Sans+KR:wght@400;500'] : []),
+  'Noto+Serif+TC:wght@400;500;600',
+  'Noto+Sans+TC:wght@400;500',
+];
+const fontsUrl = `https://fonts.googleapis.com/css2?${fontFamilies.map((f) => `family=${f}`).join('&')}&display=swap`;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang={htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={defaultHref} />}
     {SITE.googleSiteVerification && <meta name="google-site-verification" content={SITE.googleSiteVerification} />}
 
     <!-- Google 搜尋結果的圖示需要 48px 倍數的方形圖；favicon.ico 也要有，否則 Netlify 會補上自己的 -->
@@ -56,7 +82,13 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:site_name" content={`${SITE.name} ${SITE.nameEn}`} />
-    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:locale" content={ogLocale} />
+    {
+      !noindex &&
+        alternates
+          .filter((a) => a.lang !== lang)
+          .map((a) => <meta property="og:locale:alternate" content={a.ogLocale} />)
+    }
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -76,14 +108,11 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&display=swap"
-    />
+    <link rel="stylesheet" href={fontsUrl} />
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body>
-    <a class="skip-link" href="#main">跳到主要內容</a>
+    <a class="skip-link" href="#main">{t.skip}</a>
     <SiteHeader nav={nav} />
     <main id="main">
       <slot />

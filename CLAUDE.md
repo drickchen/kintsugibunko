@@ -13,6 +13,7 @@
 - 封面圖放在 `src/assets/covers/`（不是 `public/covers/`），Astro 才能輸出 WebP 與多種尺寸。
 - 首頁「關於」改用消化餅提供的新文字（見 `src/site.config.ts` 的 `about`），同時作為首頁的搜尋說明；首頁 title 只用「金繕文庫 Kintsugi Bunko」。
 - 所有書頁的「書籍資料」都由資料自動產生，順序固定，包含「類別」一列。
+- 多語系（2026-12）：中文為預設語言、網址不變，英文、日文、韓文在 `/en/`、`/ja/`、`/ko/`。介面文字在 `src/i18n/index.ts`，書的譯文在 `src/content/translations/<語言>/<slug>.md`，頁面內容在 `src/views/`，`src/pages/` 只放路由。中文頁面的文案仍以設計稿為準，不因多語系而改動。
 
 ## 品牌是什麼
 

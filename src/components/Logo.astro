@@ -2,18 +2,19 @@
 import Mark from '../assets/brand/mark.svg';
 import Wordmark from '../assets/brand/word.svg';
 import { SITE } from '../site.config';
+import { getLang, localizePath } from '../i18n';
 
 interface Props {
   href?: string;
   size?: 'md' | 'sm';
 }
-const { href = '/', size = 'md' } = Astro.props;
+const { href = localizePath('/', getLang(Astro.url)), size = 'md' } = Astro.props;
 ---
 
 <a class:list={['brand', `brand--${size}`]} href={href}>
   <Mark class="brand__mark" aria-hidden="true" />
-  <Wordmark class="brand__word" role="img" aria-label={SITE.name} />
-  <span class="brand__en">{SITE.nameEn}</span>
+  <Wordmark class="brand__word" role="img" aria-label={SITE.name} lang="zh-Hant-TW" />
+  <span class="brand__en" lang="en">{SITE.nameEn}</span>
 </a>
 
 <style>
@@ -58,7 +59,7 @@ const { href = '/', size = 'md' } = Astro.props;
     font-family: var(--font-serif);
     font-size: 13px;
     line-height: 1;
-    letter-spacing: 0.14em;
+    letter-spacing: calc(0.14em * var(--track));
     color: var(--color-muted);
     white-space: nowrap;
     padding-top: 2px;
@@ -73,7 +74,7 @@ const { href = '/', size = 'md' } = Astro.props;
 
     .brand__en {
       font-size: 12px;
-      letter-spacing: 0.1em;
+      letter-spacing: calc(0.1em * var(--track));
     }
   }
 </style>

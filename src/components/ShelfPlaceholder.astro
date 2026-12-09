@@ -1,13 +1,16 @@
 ---
+import { getLang, useT } from '../i18n';
+
 interface Props {
   no: string;
 }
 const { no } = Astro.props;
+const t = useT(getLang(Astro.url));
 ---
 
 <div class="shelf-slot" aria-hidden="true">
   <div class="shelf-slot__frame"><span>No.{no}</span></div>
-  <p class="shelf-slot__line">下一本，還在裂開中。</p>
+  <p class="shelf-slot__line">{t.nextBook}</p>
 </div>
 
 <style>
@@ -29,7 +32,7 @@ const { no } = Astro.props;
   .shelf-slot__frame span {
     font-family: var(--font-serif);
     font-size: 15px;
-    letter-spacing: 0.16em;
+    letter-spacing: calc(0.16em * var(--track));
     color: #8a8273;
   }
 

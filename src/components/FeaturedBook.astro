@@ -2,6 +2,7 @@
 import Cover from './Cover.astro';
 import Button from './Button.astro';
 import { bookUrl, dateLabel, type Book } from '../lib/books';
+import { getLang, useT } from '../i18n';
 
 interface Props {
   book: Book;
@@ -9,6 +10,7 @@ interface Props {
 const { book } = Astro.props;
 const d = book.data;
 const url = bookUrl(book);
+const t = useT(getLang(Astro.url));
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-title">
@@ -19,8 +21,9 @@ const url = bookUrl(book);
       </a>
     </div>
     <div class="hero__text">
-      <p class="hero__kicker">新書．{dateLabel(d.published)}出版</p>
+      <p class="hero__kicker">{t.heroKicker(dateLabel(d.published, book.lang))}</p>
       <h2 id="hero-title" class="hero__title">{d.title}</h2>
+      {book.originalTitle && <p class="hero__original" lang="zh-Hant-TW">{book.originalTitle}</p>}
       <div class="gold-rule" aria-hidden="true"></div>
       <p class="hero__hook">{d.hook}</p>
       {d.feature && <p class="hero__blurb">{d.feature.blurb}</p>}
@@ -29,7 +32,7 @@ const url = bookUrl(book);
           <p class="hero__meta">
             {d.feature.meta.split('．').map((part, i) => (
               <>
-                {i > 0 && '．'}
+                {i > 0 && t.sep}
                 <span class="nowrap">{part}</span>
               </>
             ))}
@@ -37,8 +40,8 @@ const url = bookUrl(book);
         )
       }
       <div class="hero__actions">
-        <Button href={url}>了解更多</Button>
-        <Button href={`${url}#buy`} variant="underline">到獨立書店訂購</Button>
+        <Button href={url}>{t.more}</Button>
+        <Button href={`${url}#buy`} variant="underline">{t.orderIndie}</Button>
       </div>
       {d.feature?.note && <p class="hero__note">{d.feature.note}</p>}
     </div>
@@ -79,7 +82,7 @@ const url = bookUrl(book);
   .hero__kicker {
     font-size: var(--fs-caption);
     line-height: 1.6;
-    letter-spacing: 0.3em;
+    letter-spacing: calc(0.3em * var(--track));
     color: var(--color-gold-text);
   }
 
@@ -88,14 +91,23 @@ const url = bookUrl(book);
     font-weight: 600;
     font-size: clamp(36px, 5vw, 54px);
     line-height: 1.25;
-    letter-spacing: 0.08em;
+    letter-spacing: calc(0.08em * var(--track));
+  }
+
+  /* 外語頁面上，譯名底下的中文原書名 */
+  .hero__original {
+    font-family: var(--font-serif);
+    font-size: var(--fs-ui);
+    line-height: 1.5;
+    letter-spacing: calc(0.12em * var(--track));
+    color: var(--color-muted);
   }
 
   .hero__hook {
     font-family: var(--font-serif);
     font-size: var(--fs-lead);
     line-height: 1.7;
-    letter-spacing: 0.04em;
+    letter-spacing: calc(0.04em * var(--track));
   }
 
   .hero__blurb {
@@ -109,7 +121,7 @@ const url = bookUrl(book);
   .hero__meta {
     font-size: var(--fs-small);
     line-height: 1.8;
-    letter-spacing: 0.06em;
+    letter-spacing: calc(0.06em * var(--track));
     color: var(--color-muted);
   }
 
@@ -128,7 +140,7 @@ const url = bookUrl(book);
   .hero__note {
     font-size: var(--fs-caption);
     line-height: 1.8;
-    letter-spacing: 0.08em;
+    letter-spacing: calc(0.08em * var(--track));
     color: var(--color-muted);
   }
 </style>

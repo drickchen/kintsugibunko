@@ -22,7 +22,7 @@ const { href, variant = 'primary', arrow = variant === 'primary', block = false 
     gap: 10px;
     min-height: var(--button-h);
     font-size: var(--fs-ui);
-    letter-spacing: 0.14em;
+    letter-spacing: calc(0.14em * var(--track));
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
@@ -50,7 +50,7 @@ const { href, variant = 'primary', arrow = variant === 'primary', block = false 
   }
 
   .btn--underline {
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--track));
     border-bottom: 1px solid var(--color-gold);
   }
 

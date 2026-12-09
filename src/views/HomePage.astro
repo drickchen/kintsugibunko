@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import FeaturedBook from '../components/FeaturedBook.astro';
+import BookCard from '../components/BookCard.astro';
+import ShelfPlaceholder from '../components/ShelfPlaceholder.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import { getBooks, getFeatured, nextNo } from '../lib/books';
+import { organizationLd, websiteLd, itemListLd, graph } from '../lib/seo';
+import { SITE } from '../site.config';
+import { getLang, useT } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
+const books = await getBooks(lang);
+const featured = getFeatured(books);
+const jsonLd = graph(organizationLd(Astro.site!, lang), websiteLd(Astro.site!, lang), itemListLd(books, Astro.site!, lang));
+---
+
+<Base description={t.about} nav="home" jsonLd={jsonLd}>
+  <h1 class="visually-hidden">{SITE.name} {SITE.nameEn}</h1>
+  <FeaturedBook book={featured} />
+
+  <section id="books" class="container shelf" aria-labelledby="books-title">
+    <div class="shelf__head">
+      <h2 id="books-title" class="section-title">{t.books}</h2>
+      <p class="shelf__count">{t.count(books.length)}</p>
+    </div>
+    <div class="shelf__grid">
+      {books.map((book) => <BookCard book={book} />)}
+      <ShelfPlaceholder no={nextNo(books)} />
+    </div>
+  </section>
+
+  <section id="about" class="about" aria-labelledby="about-title">
+    <div class="container about__inner">
+      <h2 id="about-title" class="section-title">{t.aboutTitle}</h2>
+      <p class="about__text">{t.about}</p>
+    </div>
+  </section>
+
+  <NewsletterForm />
+</Base>
+
+<style>
+  .shelf {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-block: 88px 96px;
+  }
+
+  .shelf__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .shelf__count {
+    font-size: var(--fs-small);
+    letter-spacing: calc(0.1em * var(--track));
+    color: var(--color-muted);
+  }
+
+  .shelf__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 48px 40px;
+  }
+
+  .about {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .about__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 72px;
+    align-items: baseline;
+    padding-block: 80px;
+  }
+
+  .about__inner h2 {
+    flex: 0 0 auto;
+  }
+
+  .about__text {
+    flex: 1 1 360px;
+    max-width: 36em;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 2;
+    color: var(--color-about);
+  }
+</style>

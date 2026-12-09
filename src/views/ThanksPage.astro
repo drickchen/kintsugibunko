@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import { getLang, localizePath, useT } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
+---
+
+<Base title={t.thanksTitle} description={t.thanksDescription} noindex>
+  <div class="container thanks">
+    <p class="eyebrow">{t.newsletter}</p>
+    <div class="gold-rule" aria-hidden="true"></div>
+    <h1 class="thanks__title">{t.thanksHeading}</h1>
+    <p class="thanks__text">
+      {t.thanksBefore}<span lang="en" class="nowrap">You've got mail</span>{t.thanksAfter}
+    </p>
+    <div class="thanks__action">
+      <Button href={localizePath('/', lang)} block>{t.home}</Button>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .thanks {
+    max-width: 560px;
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+    padding-block: 64px 96px;
+  }
+
+  .thanks .gold-rule {
+    width: 44px;
+  }
+
+  .thanks__title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 26px;
+    line-height: 1.4;
+    letter-spacing: calc(0.1em * var(--track));
+  }
+
+  .thanks__text {
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--ls-body);
+    color: var(--color-body);
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .thanks__action {
+    margin-top: 8px;
+  }
+
+  .thanks__action :global(.btn) {
+    min-width: 240px;
+  }
+</style>

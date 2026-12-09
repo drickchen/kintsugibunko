@@ -1,18 +1,19 @@
 ---
-import { toChineseNumeral } from '../lib/books';
+import { getLang, useT } from '../i18n';
 
 type Item = string | { label?: string; title: string; desc?: string };
 interface Props {
   groups: { heading: string; items: Item[] }[];
 }
 const { groups } = Astro.props;
+const { numeral } = useT(getLang(Astro.url));
 
 const normalized = groups.map((g) => ({
   heading: g.heading,
   items: g.items.map((item, i) =>
     typeof item === 'string'
-      ? { label: toChineseNumeral(i + 1), title: item, desc: undefined }
-      : { label: item.label ?? toChineseNumeral(i + 1), title: item.title, desc: item.desc },
+      ? { label: numeral(i + 1), title: item, desc: undefined }
+      : { label: item.label ?? numeral(i + 1), title: item.title, desc: item.desc },
   ),
 }));
 const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
@@ -87,7 +88,7 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
   .toc__label {
     font-family: var(--font-serif);
     color: var(--color-gold-text);
-    letter-spacing: 0.08em;
+    letter-spacing: calc(0.08em * var(--track));
     white-space: nowrap;
   }
 

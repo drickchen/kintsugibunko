@@ -1,17 +1,19 @@
 ---
 import Button from './Button.astro';
 import type { Book } from '../lib/books';
+import { getLang, useT } from '../i18n';
 
 interface Props {
   buy: Book['data']['buy'];
   ebookPrice?: number;
 }
 const { buy, ebookPrice } = Astro.props;
+const t = useT(getLang(Astro.url));
 const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
 ---
 
 <section id="buy" class="buy" aria-labelledby="buy-title">
-  <h2 id="buy-title" class="buy__title">哪裡買</h2>
+  <h2 id="buy-title" class="buy__title">{t.buy}</h2>
   {buy.note && <p class="buy__note">{buy.note}</p>}
   <div class="buy__links">
     {
@@ -26,7 +28,7 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     ebooks.length > 0 && (
       <div class="ebooks">
         <h3 class="ebooks__head">
-          <span>電子書</span>
+          <span>{t.ebook}</span>
           {ebookPrice && <span class="ebooks__price">NT${ebookPrice}</span>}
         </h3>
         <ul class="ebooks__grid">
@@ -68,7 +70,7 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     font-weight: 500;
     font-size: 18px;
     line-height: 1.5;
-    letter-spacing: 0.24em;
+    letter-spacing: calc(0.24em * var(--track));
   }
 
   .buy__note {
@@ -101,7 +103,7 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     font-weight: 500;
     font-size: var(--fs-small);
     line-height: 1.5;
-    letter-spacing: 0.2em;
+    letter-spacing: calc(0.2em * var(--track));
   }
 
   .ebooks__head::after {
@@ -116,7 +118,7 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     font-family: var(--font-sans);
     font-weight: 400;
     font-size: var(--fs-caption);
-    letter-spacing: 0.08em;
+    letter-spacing: calc(0.08em * var(--track));
     color: var(--color-muted);
   }
 
@@ -143,7 +145,7 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     border: 1px solid var(--color-rule);
     background: var(--color-white);
     font-size: var(--fs-ui);
-    letter-spacing: 0.1em;
+    letter-spacing: calc(0.1em * var(--track));
     text-decoration: none;
     color: var(--color-ink);
     transition: border-color 0.15s ease, background-color 0.15s ease;
