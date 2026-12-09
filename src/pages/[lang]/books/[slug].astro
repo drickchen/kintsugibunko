@@ -1,0 +1,9 @@
+---
+import BookPage from '../../../views/BookPage.astro';
+import { bookPaths } from '../../../lib/paths';
+
+export const getStaticPaths = () => bookPaths();
+const { book, others } = Astro.props;
+---
+
+<BookPage book={book} others={others} />

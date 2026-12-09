@@ -4,13 +4,14 @@
  */
 import { SITE } from '../site.config';
 import { bookUrl, type Book } from './books';
+import { DEFAULT_LANG, LOCALES, localizePath, useT, type Lang } from '../i18n';
 
 const abs = (path: string, site: URL) => new URL(path, site).href;
 
 export const orgId = (site: URL) => abs('/#organization', site);
 const personId = (name: string, site: URL) => abs(`/#person-${encodeURIComponent(name)}`, site);
 
-export function organizationLd(site: URL) {
+export function organizationLd(site: URL, lang: Lang = DEFAULT_LANG) {
   return {
     '@type': 'Organization',
     '@id': orgId(site),
@@ -19,20 +20,20 @@ export function organizationLd(site: URL) {
     url: abs('/', site),
     logo: { '@type': 'ImageObject', url: abs(SITE.logo, site), width: 512, height: 512 },
     email: `mailto:${SITE.email}`,
-    description: SITE.about,
+    description: useT(lang).about,
     foundingLocation: { '@type': 'Place', name: '台北' },
     sameAs: SITE.social.map((s) => s.href),
   };
 }
 
-export function websiteLd(site: URL) {
+export function websiteLd(site: URL, lang: Lang = DEFAULT_LANG) {
   return {
     '@type': 'WebSite',
     '@id': abs('/#website', site),
     name: SITE.name,
     alternateName: SITE.nameEn,
-    url: abs('/', site),
-    inLanguage: 'zh-Hant-TW',
+    url: abs(localizePath('/', lang), site),
+    inLanguage: LOCALES[lang].htmlLang,
     publisher: { '@id': orgId(site) },
   };
 }
@@ -83,11 +84,12 @@ export function bookLd(book: Book, site: URL, coverUrl: string) {
     '@type': 'Book',
     '@id': `${url}#book`,
     name: d.title,
+    alternateName: book.originalTitle,
     url,
     image: coverUrl,
     description: d.description ?? d.hook,
     genre: d.category,
-    inLanguage: 'zh-Hant-TW',
+    inLanguage: 'zh-Hant-TW', // 書本身的語言，和頁面語言無關
     datePublished: d.published, // ISO 8601：「2026-10」或「2024」
     ...(d.author ? { author: creator } : {}),
     ...(d.editor ? { editor: creator } : {}),
@@ -110,10 +112,10 @@ export function breadcrumbLd(items: { name: string; path: string }[], site: URL)
   };
 }
 
-export function itemListLd(books: Book[], site: URL) {
+export function itemListLd(books: Book[], site: URL, lang: Lang = DEFAULT_LANG) {
   return {
     '@type': 'ItemList',
-    name: '書目',
+    name: useT(lang).books,
     itemListElement: books.map((b, i) => ({
       '@type': 'ListItem',
       position: i + 1,

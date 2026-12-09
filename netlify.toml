@@ -10,3 +10,19 @@
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# 外語網址找不到頁面時，顯示該語言的 404 頁（其餘網址用根目錄的 404.html）
+[[redirects]]
+  from = "/en/*"
+  to = "/en/404/"
+  status = 404
+
+[[redirects]]
+  from = "/ja/*"
+  to = "/ja/404/"
+  status = 404
+
+[[redirects]]
+  from = "/ko/*"
+  to = "/ko/404/"
+  status = 404

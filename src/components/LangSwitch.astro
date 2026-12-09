@@ -1,0 +1,175 @@
+---
+/**
+ * 語言切換。切換後留在同一頁的另一個語言版本。
+ * menu：header 用的下拉選單；inline：頁尾用的並排連結。
+ */
+import { LANGS, LOCALES, getLang, localizePath, stripLang, useT } from '../i18n';
+
+interface Props {
+  variant?: 'menu' | 'inline';
+  /** 這一頁沒有對應的其他語言版本時（例如 404），改連到各語言的首頁 */
+  toHome?: boolean;
+}
+const { variant = 'menu', toHome = false } = Astro.props;
+
+const current = getLang(Astro.url);
+const t = useT(current);
+const path = toHome ? '/' : stripLang(Astro.url.pathname);
+const options = LANGS.map((lang) => ({
+  lang,
+  label: LOCALES[lang].label,
+  htmlLang: LOCALES[lang].htmlLang,
+  href: localizePath(path, lang),
+  current: lang === current,
+}));
+---
+
+{
+  variant === 'menu' ? (
+    <details class="lang-menu">
+      <summary>
+        <span class="visually-hidden">{t.navLang}：</span>
+        {LOCALES[current].label}
+      </summary>
+      <ul>
+        {options.map((o) => (
+          <li>
+            <a href={o.href} lang={o.htmlLang} hreflang={o.htmlLang} aria-current={o.current ? 'true' : undefined}>
+              {o.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ) : (
+    <nav class="lang-inline" aria-label={t.navLang}>
+      {options.map((o) => (
+        <a href={o.href} lang={o.htmlLang} hreflang={o.htmlLang} aria-current={o.current ? 'true' : undefined}>
+          {o.label}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+<script>
+  // 點選單以外的地方或按 Esc 時收起語言選單
+  const menus = document.querySelectorAll<HTMLDetailsElement>('details.lang-menu');
+  document.addEventListener('click', (e) => {
+    menus.forEach((m) => {
+      if (m.open && !m.contains(e.target as Node)) m.open = false;
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    menus.forEach((m) => {
+      if (!m.open) return;
+      m.open = false;
+      m.querySelector('summary')?.focus();
+    });
+  });
+</script>
+
+<style>
+  .lang-menu {
+    position: relative;
+    --track: 0.5;
+  }
+
+  .lang-menu summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: var(--tap);
+    cursor: pointer;
+    list-style: none;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .lang-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lang-menu summary:hover,
+  .lang-menu[open] summary {
+    color: var(--color-ink);
+  }
+
+  /* 金色小箭頭：兩條直線 */
+  .lang-menu summary::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-top: -4px;
+    border-right: 1.5px solid var(--color-gold);
+    border-bottom: 1.5px solid var(--color-gold);
+    transform: rotate(45deg);
+  }
+
+  .lang-menu[open] summary::after {
+    margin-top: 3px;
+    transform: rotate(-135deg);
+  }
+
+  .lang-menu ul {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 5;
+    min-width: 148px;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: var(--color-page);
+    border: 1px solid var(--color-rule);
+    border-top: 1px solid var(--color-gold);
+  }
+
+  .lang-menu a {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: 18px;
+    text-decoration: none;
+    color: var(--color-body);
+    white-space: nowrap;
+  }
+
+  .lang-menu a:hover {
+    color: var(--color-gold-text);
+  }
+
+  .lang-menu a[aria-current] {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .lang-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    --track: 0.5;
+  }
+
+  .lang-inline a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--color-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lang-inline a:hover {
+    color: var(--color-gold-text);
+  }
+
+  .lang-inline a[aria-current] {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-gold);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+</style>

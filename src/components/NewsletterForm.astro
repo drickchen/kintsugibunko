@@ -1,27 +1,31 @@
 ---
-import { SITE } from '../site.config';
+import { getLang, localizePath, useT } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
 ---
 
 <section id="letter" class="letter" aria-labelledby="letter-title">
   <div class="container letter__inner">
     <div class="letter__intro">
-      <h2 id="letter-title" class="letter__title">{SITE.newsletter.title}</h2>
-      <p class="letter__lead">{SITE.newsletter.lead}</p>
+      <h2 id="letter-title" class="letter__title">{t.newsletter}</h2>
+      <p class="letter__lead">{t.newsletterLead}</p>
     </div>
     <form
       class="letter__form"
       name="newsletter"
       method="POST"
-      action="/thanks/"
+      action={localizePath('/thanks/', lang)}
       data-netlify="true"
       netlify-honeypot="bot-field"
     >
       <input type="hidden" name="form-name" value="newsletter" />
+      <input type="hidden" name="lang" value={lang} />
       <p class="visually-hidden" aria-hidden="true">
-        <label>請勿填寫這一欄 <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+        <label>{t.honeypot} <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
       </p>
       <div class="letter__field">
-        <label for="newsletter-email">電子信箱</label>
+        <label for="newsletter-email">{t.email}</label>
         <input
           id="newsletter-email"
           name="email"
@@ -32,7 +36,7 @@ import { SITE } from '../site.config';
           placeholder="name@example.com"
         />
       </div>
-      <button type="submit">訂閱</button>
+      <button type="submit">{t.subscribe}</button>
     </form>
   </div>
 </section>
@@ -63,7 +67,7 @@ import { SITE } from '../site.config';
     font-weight: 500;
     font-size: 22px;
     line-height: 1.5;
-    letter-spacing: 0.2em;
+    letter-spacing: calc(0.2em * var(--track));
   }
 
   .letter__lead {
@@ -90,7 +94,7 @@ import { SITE } from '../site.config';
   .letter__field label {
     font-size: var(--fs-caption);
     line-height: 1.6;
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--track));
     color: var(--color-muted);
   }
 
@@ -124,7 +128,7 @@ import { SITE } from '../site.config';
     color: var(--color-page);
     font-family: inherit;
     font-size: var(--fs-ui);
-    letter-spacing: 0.16em;
+    letter-spacing: calc(0.16em * var(--track));
     cursor: pointer;
   }
 

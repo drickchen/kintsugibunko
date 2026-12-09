@@ -1,26 +1,28 @@
 ---
 import Cover from './Cover.astro';
 import { bookUrl, type Book } from '../lib/books';
+import { getLang, useT } from '../i18n';
 
 interface Props {
   books: Book[];
 }
 const { books } = Astro.props;
+const t = useT(getLang(Astro.url));
 ---
 
 {
   books.length > 0 && (
     <section class="also" aria-labelledby="also-title">
-      <h2 id="also-title" class="also__title">也在書架上</h2>
+      <h2 id="also-title" class="also__title">{t.also}</h2>
       <ul class="also__list">
         {books.map((b) => (
           <li>
             <a class="also__item" href={bookUrl(b)}>
               <span class="also__cover">
-                <Cover src={b.data.cover} alt={`${b.data.title}書封`} width={76} shadow="sm" />
+                <Cover src={b.data.cover} alt={t.coverOf(b.data.title)} width={76} shadow="sm" />
               </span>
               <span class="also__text">
-                <span class="eyebrow">No.{b.data.no}．{b.data.category}</span>
+                <span class="eyebrow">No.{b.data.no}{t.sep}{b.data.category}</span>
                 <span class="also__name">{b.data.title}</span>
                 <span class="also__line">{b.data.shelf_line}</span>
               </span>
@@ -44,7 +46,7 @@ const { books } = Astro.props;
     font-weight: 500;
     font-size: 18px;
     line-height: 1.5;
-    letter-spacing: 0.24em;
+    letter-spacing: calc(0.24em * var(--track));
   }
 
   .also__list {
@@ -80,7 +82,7 @@ const { books } = Astro.props;
     font-weight: 600;
     font-size: 17px;
     line-height: 1.5;
-    letter-spacing: 0.06em;
+    letter-spacing: calc(0.06em * var(--track));
   }
 
   .also__item:hover .also__name {

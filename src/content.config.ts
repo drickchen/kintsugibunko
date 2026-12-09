@@ -84,4 +84,41 @@ const books = defineCollection({
     }),
 });
 
-export const collections = { books };
+/**
+ * 書籍的外語譯文：src/content/translations/<語言>/<書的檔名>.md。
+ * 只需要寫要翻譯的欄位，沒寫的欄位（價格、ISBN、連結等）沿用中文原檔；
+ * 整個檔案都沒有的話，該語言的頁面會直接顯示中文內容。
+ */
+const translations = defineCollection({
+  loader: glob({ pattern: '*/*.md', base: './src/content/translations' }),
+  schema: z.object({
+    title: z.string().optional(),
+    category: z.string().optional(),
+    author: z.string().optional(),
+    editor: z.string().optional(),
+    edition: z.string().optional(),
+    hook: z.string().optional(),
+    shelf_line: z.string().optional(),
+    description: z.string().optional(),
+    cover_alt: z.string().optional(),
+    binding: z.string().optional(),
+    size: z.string().optional(),
+    entries: z.string().optional(),
+    feature: z
+      .object({ blurb: z.string(), meta: z.string(), note: z.string().optional() })
+      .optional(),
+    toc: z.array(z.object({ heading: z.string(), items: z.array(tocItem) })).optional(),
+    buy: z
+      .object({
+        note: z.string().optional(),
+        /** 購買按鈕的文字，順序與中文原檔的 buy.links 相同 */
+        links: z.array(z.string()).optional(),
+        /** 電子書通路的譯名：中文原檔的名稱 → 這個語言的名稱，沒列到的維持原名 */
+        ebooks: z.record(z.string(), z.string()).optional(),
+        crowdfunding: z.object({ note: z.string(), label: z.string() }).optional(),
+      })
+      .optional(),
+  }),
+});
+
+export const collections = { books, translations };

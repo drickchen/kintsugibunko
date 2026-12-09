@@ -1,6 +1,7 @@
 ---
 import Cover from './Cover.astro';
 import { bookUrl, byline, year, type Book } from '../lib/books';
+import { getLang, useT } from '../i18n';
 
 interface Props {
   book: Book;
@@ -8,15 +9,17 @@ interface Props {
 const { book } = Astro.props;
 const d = book.data;
 const url = bookUrl(book);
+const t = useT(getLang(Astro.url));
 ---
 
 <article class="book-card">
   <a href={url} class="book-card__cover" tabindex="-1" aria-hidden="true">
-    <Cover src={d.cover} alt={`${d.title}書封`} width={260} sizes="(max-width: 520px) 90vw, 260px" />
+    <Cover src={d.cover} alt={t.coverOf(d.title)} width={260} sizes="(max-width: 520px) 90vw, 260px" />
   </a>
-  <p class="eyebrow">No.{d.no}．{d.category}</p>
+  <p class="eyebrow">No.{d.no}{t.sep}{d.category}</p>
   <h3 class="book-card__title"><a href={url}>{d.title}</a></h3>
-  <p class="book-card__meta">{byline(book)}．{year(d.published)}</p>
+  {book.originalTitle && <p class="book-card__original" lang="zh-Hant-TW">{book.originalTitle}</p>}
+  <p class="book-card__meta">{byline(book)}{t.sep}{year(d.published)}</p>
   <p class="book-card__line">{d.shelf_line}</p>
 </article>
 
@@ -37,7 +40,16 @@ const url = bookUrl(book);
     font-weight: 600;
     font-size: 20px;
     line-height: 1.5;
-    letter-spacing: 0.08em;
+    letter-spacing: calc(0.08em * var(--track));
+  }
+
+  /* 外語頁面上，譯名底下的中文原書名 */
+  .book-card__original {
+    font-family: var(--font-serif);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    letter-spacing: calc(0.12em * var(--track));
+    color: var(--color-muted);
   }
 
   .book-card__title a {
@@ -62,7 +74,7 @@ const url = bookUrl(book);
   .book-card__meta {
     font-size: var(--fs-caption);
     line-height: 1.6;
-    letter-spacing: 0.06em;
+    letter-spacing: calc(0.06em * var(--track));
     color: var(--color-muted);
   }
 

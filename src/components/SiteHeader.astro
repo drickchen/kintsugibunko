@@ -1,36 +1,44 @@
 ---
 import Logo from './Logo.astro';
+import LangSwitch from './LangSwitch.astro';
+import { getLang, localizePath, useT } from '../i18n';
 
 interface Props {
   /** home：首頁錨點選單；book：只有「書目」；none：只有 logo */
   nav?: 'home' | 'book' | 'none';
 }
 const { nav = 'book' } = Astro.props;
+const lang = getLang(Astro.url);
+const t = useT(lang);
+const home = localizePath('/', lang);
 
 const links =
   nav === 'home'
     ? [
-        { href: '#books', label: '書目' },
-        { href: '#about', label: '關於' },
-        { href: '#letter', label: '電子報' },
+        { href: '#books', label: t.books },
+        { href: '#about', label: t.navAbout ?? t.aboutTitle },
+        { href: '#letter', label: t.newsletter },
       ]
     : nav === 'book'
-      ? [{ href: '/#books', label: '書目' }]
+      ? [{ href: `${home}#books`, label: t.books }]
       : [];
 ---
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <Logo href={nav === 'home' ? '#top' : '/'} />
+    <Logo href={nav === 'home' ? '#top' : home} />
     {
       links.length > 0 && (
-        <nav aria-label="主選單" class="site-nav">
+        <nav aria-label={t.navMain} class="site-nav">
           {links.map((l) => (
             <a href={l.href}>{l.label}</a>
           ))}
         </nav>
       )
     }
+    <div class="site-header__lang">
+      <LangSwitch toHome={nav === 'none'} />
+    </div>
   </div>
 </header>
 
@@ -44,8 +52,22 @@ const links =
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 24px;
+    gap: 4px 32px;
     padding-block: 18px;
+  }
+
+  /* 桌機：logo 在左，選單與語言靠右 */
+  .site-nav {
+    margin-left: auto;
+  }
+
+  .site-header__lang {
+    font-size: var(--fs-ui);
+    letter-spacing: calc(0.12em * var(--track));
+  }
+
+  .site-header__inner > :global(.brand) + .site-header__lang {
+    margin-left: auto;
   }
 
   .site-nav {
@@ -53,10 +75,10 @@ const links =
     flex-wrap: wrap;
     gap: 0 32px;
     font-size: var(--fs-ui);
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--track));
   }
 
-  .site-nav a {
+  .site-nav > a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
@@ -65,13 +87,23 @@ const links =
 
   @media (max-width: 599px) {
     .site-header__inner {
+      column-gap: 12px;
       padding-block: 12px;
     }
 
+    /* 手機：語言選單和 logo 同一行，主選單自己一行 */
+    .site-header__lang {
+      order: 2;
+      margin-left: auto;
+    }
+
     .site-nav {
+      order: 3;
+      flex-basis: 100%;
+      margin-left: 0;
       gap: 0 28px;
       font-size: var(--fs-ui);
-      letter-spacing: 0.14em;
+      letter-spacing: calc(0.14em * var(--track));
     }
   }
 </style>

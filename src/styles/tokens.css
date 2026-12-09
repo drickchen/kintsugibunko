@@ -30,7 +30,9 @@
   --fs-body: 17px;    /* 內文 */
   --fs-lead: 20px;    /* 一句話推薦 */
   --lh-body: 1.95;
-  --ls-body: 0.03em;  /* 內文字距，讓中文字之間留一點呼吸 */
+  --ls-body: calc(0.03em * var(--track));  /* 內文字距，讓中文字之間留一點呼吸 */
+  /* 字距倍率：全站的 letter-spacing 都會乘上它。中文、日文用 1，拼音文字要收緊 */
+  --track: 1;
 
   /* 陰影：只用在封面 */
   --shadow-cover-lg: 0 20px 44px rgba(31, 29, 26, 0.22);
@@ -52,4 +54,32 @@
     --fs-lead: 21px;
     --lh-body: 1.9;
   }
+}
+
+/* 各語言的字體與字距。中文字體一律留在後面當備援，頁面上的中文原書名、筆名才有字可用 */
+html[lang='en'] {
+  --font-serif: 'Noto Serif', 'Noto Serif TC', Georgia, serif;
+  --font-sans: 'Noto Sans', 'Noto Sans TC', 'Helvetica Neue', Arial, sans-serif;
+  --track: 0.25;
+  --lh-body: 1.75;
+}
+
+html[lang='ja'] {
+  --font-serif: 'Noto Serif JP', 'Noto Serif TC', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-sans: 'Noto Sans JP', 'Noto Sans TC', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --track: 0.6;
+}
+
+html[lang='ko'] {
+  --font-serif: 'Noto Serif KR', 'Noto Serif TC', 'AppleMyungjo', 'Batang', serif;
+  --font-sans: 'Noto Sans KR', 'Noto Sans TC', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --track: 0.3;
+  --lh-body: 1.85;
+}
+
+/* 外語頁面裡的中文（原書名、logo）維持中文的字體與字距 */
+html:not([lang|='zh']) [lang|='zh'] {
+  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --track: 1;
 }

@@ -1,14 +1,16 @@
 ---
 import type { SpecRow } from '../lib/books';
+import { getLang, useT } from '../i18n';
 
 interface Props {
   rows: SpecRow[];
 }
 const { rows } = Astro.props;
+const t = useT(getLang(Astro.url));
 ---
 
 <section class="book-section" aria-labelledby="specs-title">
-  <h2 id="specs-title" class="book-section__title">書籍資料</h2>
+  <h2 id="specs-title" class="book-section__title">{t.specs}</h2>
   <dl class="specs">
     {
       rows.map((r) => (
@@ -38,7 +40,7 @@ const { rows } = Astro.props;
 
   .specs__row dt {
     color: var(--color-muted);
-    letter-spacing: 0.16em;
+    letter-spacing: calc(0.16em * var(--track));
   }
 
   .specs__row dd {
