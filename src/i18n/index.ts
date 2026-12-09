@@ -191,7 +191,7 @@ export const UI: Record<Lang, Dict> = {
     titleSep: ' | ',
     siteName: 'Kintsugi Bunko',
     about:
-      'Kintsugi Bunko is a one-person independent press in Taipei, the outfit through which its founder, who writes as 消化餅 (“Digestive Biscuit”), turns oddly shaped ideas into print. Named after kintsugi, the craft of mending broken pottery with gold, it tries to trace in words the strange beauty of things that sit a little crooked yet reward a long, close look.',
+      'Kintsugi Bunko is a one-person independent publishing imprint based in Taipei, Taiwan, founded by the writer and editor who goes by 消化餅 (“Digestive Biscuit”) to turn oddly shaped ideas into print. Named after the Japanese art of mending broken pottery with gold, the imprint finds beauty in the cracks, oddities and overlooked corners of everyday life.',
     skip: 'Skip to main content',
     navMain: 'Main menu',
     navLang: 'Language',
