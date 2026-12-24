@@ -13,11 +13,17 @@ npm run dev
 
 ## 新增一本書
 
-1. 把封面圖放進 `src/assets/covers/`，例如 `newbook.jpg`（比例約 631 × 891）。
+1. 把封面圖放進 `src/assets/covers/`，例如 `newbook.jpg`（比例約 631 × 891，寬度最好有 1200px 以上，放大才清楚）。
 2. 複製 `src/content/books/lowvalley.md`，改名為網址要用的名稱，例如 `newbook.md`，網址就會是 `/books/newbook/`。
 3. 修改 frontmatter：`no` 填下一個編號（例如 `"003"`），`cover` 改成 `../../assets/covers/newbook.jpg`，其他欄位照著填，沒有的欄位直接刪掉。介紹文字寫在 `---` 下方的正文，一段一行，段落之間空一行。
 
-書目、「共 N 冊」、虛線空位的編號、其他書頁的「也在書架上」都會自動更新。
+4. 用 `theme` 決定這本書在網站上的樣子：
+   - `background`：底色色碼，記得加引號，例如 `"#007070"`。
+   - `text`：底色深就填 `light`（淺色字），底色淺就填 `dark`（深色字）。
+   - `cover`：`object` 把封面當成一本實體書擺出來；`bleed` 讓封面融進底色、佔滿半個畫面，適合底色單純的插畫封面，這時 `background` 要填封面圖本身的底色。
+   - 封面照片邊緣有白邊時，另外加一行 `cover_trim: true`。
+
+首頁會自動多一個區塊，其他書頁的「也在書架上」與分享預覽圖也會自動更新。
 
 ## 語言（中文、英文、日文、韓文）
 
@@ -31,13 +37,13 @@ npm run dev
 
 ## 更換首頁主視覺的書
 
-把新書的 `featured` 改成 `true`，舊書改成 `false`，並在新書補上 `feature` 欄位（`blurb` 介紹段落、`meta` 規格小字、`note` 可省略）。
+把新書的 `featured` 改成 `true`，舊書改成 `false`，並在新書補上 `feature` 欄位（`blurb` 介紹段落、`meta` 規格小字）。
 
 ## 常改的設定
 
 `src/site.config.ts`：網站名稱、英文名、聯絡信箱、關於文字、電子報文案、頁尾社群連結、備用網域。
 
-顏色與字體在 `src/styles/tokens.css`。
+共用的顏色與字體在 `src/styles/tokens.css`，每本書的底色在該書 Markdown 的 `theme`。
 
 ## 電子報
 

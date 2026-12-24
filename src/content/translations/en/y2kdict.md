@@ -17,7 +17,6 @@ entries: More than 250 entries, eleven appendices, two sets of plates
 feature:
   blurb: More than 250 faded expressions, fished back out of Taiwan’s BBS forums, instant messenger chats and pager codes and arranged by Chinese radical and stroke count. Every entry comes with a formal definition, example sentences, an etymology and a “Dead Slang Revival Index.” The content is absurd; the form is dead serious.
   meta: Edited by Ian Chen (消化餅)．Gilt-stamped hardcover．13 × 19 cm．671 pages．NT$899
-  note: "The Zeczec crowdfunding campaign closed with 241 backers, at 288% of its goal."
 
 toc:
   - heading: Appendices

@@ -1,0 +1,352 @@
+---
+/**
+ * 一本書的舞台：整片書的底色、封面、書名與一句話推薦。
+ * 首頁每本書一個；單書頁的上半部也是它（page）。
+ * 長相由書籍資料的 theme 決定：object 是擺一本實體書，bleed 是封面融進底色。
+ */
+import Cover from './Cover.astro';
+import HookText from './HookText.astro';
+import TextLinks from './TextLinks.astro';
+import { bookUrl, byline, dateLabel, themeStyle, type Book } from '../lib/books';
+import { LOCALES, useT } from '../i18n';
+
+interface Props {
+  book: Book;
+  /** 單書頁：書名是 h1，介紹文字留給下方正文 */
+  page?: boolean;
+  /** 畫面上的第一個舞台，封面優先載入 */
+  first?: boolean;
+}
+const { book, page = false, first = false } = Astro.props;
+const d = book.data;
+const t = useT(book.lang);
+const url = bookUrl(book);
+const bleed = d.theme.cover === 'bleed';
+const vertical = !bleed && LOCALES[book.lang].vertical;
+const Title = page ? 'h1' : 'h2';
+const CoverWrap = page ? 'div' : 'a';
+const wrapProps = page ? {} : { href: url, tabindex: '-1', 'aria-hidden': 'true' };
+const feature = page ? undefined : d.feature;
+
+const facts = page
+  ? [`No.${d.no}`, d.category, dateLabel(d.published, book.lang), byline(book)]
+  : (feature?.meta.split('．') ?? [byline(book), dateLabel(d.published, book.lang)]);
+const links = page
+  ? [{ href: '#buy', label: t.buy }]
+  : [
+      { href: url, label: t.more, aria: `${t.more}${t.sep}${d.title}` },
+      ...(feature ? [{ href: `${url}#buy`, label: t.orderIndie }] : []),
+    ];
+---
+
+<section
+  class:list={['stage', 'themed', bleed ? 'stage--bleed' : 'stage--object', { 'stage--vertical': vertical }]}
+  style={`${themeStyle(book)};--n:${Math.max(6, d.title.length)}`}
+  aria-labelledby={`stage-${book.id}`}
+>
+  <Title id={`stage-${book.id}`} class:list={['stage__title', { vertical }]}>{d.title}</Title>
+  <p class:list={['stage__hook', { vertical, 'stage__hook--long': LOCALES[book.lang].vertical && d.hook.length > 45 }]}><HookText text={d.hook} /></p>
+  <CoverWrap class:list={['stage__cover', { 'stage__cover--trim': d.cover_trim }]} {...wrapProps}>
+    <Cover
+      src={d.cover}
+      alt={d.cover_alt}
+      width={bleed ? 860 : 390}
+      sizes={bleed ? '(max-width: 759px) 100vw, min(54vw, 860px)' : '(max-width: 759px) 62vw, 390px'}
+      eager={first}
+    />
+  </CoverWrap>
+  <div class="stage__text">
+    {book.originalTitle && <p class="stage__original" lang="zh-Hant-TW">{book.originalTitle}</p>}
+    {!page && <p class="stage__blurb">{feature?.blurb ?? d.shelf_line}</p>}
+    {
+      (page || !bleed) && (
+        <p class="stage__facts">
+          {facts.map((f, i) => (
+            <>
+              {i > 0 && t.sep}
+              <span>{f}</span>
+            </>
+          ))}
+        </p>
+      )
+    }
+    <TextLinks links={links} />
+  </div>
+</section>
+
+<style>
+  .stage__title,
+  .stage__hook {
+    font-family: var(--font-serif);
+  }
+
+  .stage__title {
+    font-weight: 600;
+  }
+
+  .stage__text {
+    display: grid;
+    gap: 16px;
+  }
+
+  .stage__original {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    letter-spacing: 0.12em;
+  }
+
+  .stage__blurb {
+    max-width: 36em;
+    letter-spacing: var(--ls-body);
+  }
+
+  .stage__facts {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .stage__facts span {
+    white-space: nowrap;
+  }
+
+  .stage__cover {
+    display: block;
+  }
+
+  /* ── 實體書 ── */
+  .stage--object {
+    display: grid;
+    padding: 12px var(--gutter) 64px;
+  }
+
+  .stage--object .stage__cover {
+    overflow: hidden;
+    /* 桌面視窗那種硬邊的影子 */
+    box-shadow: 14px 16px 0 color-mix(in srgb, var(--bg) 62%, #000);
+  }
+
+  .stage__cover--trim :global(img) {
+    width: 102.4%;
+    max-width: none;
+    margin: -1.1% -1.2%;
+  }
+
+  /* 橫排（英文、韓文） */
+  .stage--object:not(.stage--vertical) {
+    grid-template-columns: minmax(200px, 390px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 24px clamp(32px, 6vw, 104px);
+  }
+
+  .stage--object:not(.stage--vertical) .stage__cover {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: end;
+  }
+
+  .stage--object:not(.stage--vertical) .stage__title {
+    grid-column: 2;
+    max-width: 11em;
+    font-size: clamp(38px, 6.2vw, 96px);
+    line-height: 1.1;
+    word-break: keep-all;
+  }
+
+  .stage--object:not(.stage--vertical) .stage__hook {
+    grid-column: 2;
+    max-width: 26em;
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.5;
+  }
+
+  .stage--object:not(.stage--vertical) .stage__text {
+    grid-column: 2;
+    align-self: end;
+  }
+
+  /* 直排（中文、日文）：手機是推薦語和書名並列，封面在下 */
+  .stage--vertical {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 32px 20px;
+  }
+
+  .stage--vertical .stage__title {
+    grid-area: 1 / 2;
+    font-size: min(17.5vw, calc(105vw / var(--n)), 78px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .stage--vertical .stage__hook {
+    grid-area: 1 / 1;
+    justify-self: end;
+    max-height: 22em;
+    font-size: 19px;
+    line-height: 1.6;
+    letter-spacing: 0.06em;
+  }
+
+  .stage--vertical .stage__cover,
+  .stage--vertical .stage__text {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 759px) {
+    .stage--object .stage__cover {
+      width: 62vw;
+    }
+
+    .stage--object:not(.stage--vertical) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+
+    .stage--object:not(.stage--vertical) > .stage__title,
+    .stage--object:not(.stage--vertical) > .stage__hook,
+    .stage--object:not(.stage--vertical) > .stage__text,
+    .stage--object:not(.stage--vertical) > .stage__cover {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .stage--object:not(.stage--vertical) .stage__cover {
+      margin-block: 12px 24px;
+    }
+  }
+
+  @media (min-width: 760px) {
+    .stage--object {
+      min-height: calc(100vh - var(--header-h));
+      min-height: calc(100dvh - var(--header-h));
+    }
+
+    .stage--vertical {
+      grid-template-columns: minmax(180px, 390px) minmax(0, 1fr) auto auto;
+      grid-template-rows: 1fr auto;
+      gap: 28px clamp(28px, 4vw, 64px);
+    }
+
+    .stage--vertical .stage__title {
+      grid-area: 1 / 4 / 3 / 5;
+      font-size: min(calc((100dvh - 170px) / (var(--n) * 1.05)), calc(66vw / var(--n)));
+      margin-right: -0.06em;
+    }
+
+    .stage--vertical .stage__hook {
+      grid-area: 1 / 3 / 3 / 4;
+      max-height: min(calc(100dvh - 170px), 24em);
+      padding-top: 0.4em;
+      font-size: clamp(20px, 2vw, 28px);
+      letter-spacing: 0.1em;
+    }
+
+    .stage--vertical .stage__cover {
+      grid-area: 1 / 1 / 3 / 2;
+      align-self: end;
+    }
+
+    .stage--vertical .stage__text {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: end;
+      max-width: 22em;
+    }
+  }
+
+  /* 平板：介紹文字移到封面下方 */
+  @media (min-width: 760px) and (max-width: 1099px) {
+    .stage--vertical {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .stage--vertical .stage__title {
+      grid-area: 1 / 3 / 3 / 4;
+    }
+
+    .stage--vertical .stage__hook {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+
+    .stage--vertical .stage__cover {
+      grid-area: 1 / 1;
+      width: min(100%, 300px);
+    }
+
+    .stage--vertical .stage__text {
+      grid-area: 2 / 1;
+      padding-top: 12px;
+    }
+  }
+
+  /* ── 滿版封面 ── */
+  .stage--bleed {
+    display: grid;
+    overflow: hidden;
+  }
+
+  .stage--bleed .stage__cover {
+    grid-row: 1;
+  }
+
+  .stage--bleed .stage__hook {
+    padding: 8px var(--gutter) 0;
+    font-weight: 500;
+    font-size: clamp(25px, 2.75vw, 42px);
+    line-height: 1.6;
+    letter-spacing: calc(0.03em * var(--track));
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+
+  .stage--bleed .stage__hook--long {
+    font-size: clamp(21px, 2vw, 30px);
+    text-wrap: pretty;
+  }
+
+  .stage--bleed .stage__title {
+    order: 1;
+    padding: 28px var(--gutter) 0;
+    font-size: 20px;
+    line-height: 1.6;
+    letter-spacing: calc(0.14em * var(--track));
+  }
+
+  .stage--bleed .stage__text {
+    order: 2;
+    gap: 12px;
+    padding: 6px var(--gutter) 64px;
+  }
+
+  .stage--bleed .stage__blurb {
+    max-width: 26em;
+  }
+
+  @media (min-width: 760px) {
+    .stage--bleed {
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(54vw, 860px));
+      grid-template-rows: 1fr auto auto;
+    }
+
+    .stage--bleed .stage__cover {
+      grid-area: 1 / 2 / 4 / 3;
+      align-self: end;
+    }
+
+    .stage--bleed .stage__hook {
+      grid-area: 1 / 1;
+      align-self: end;
+      padding: 48px 0 0 var(--gutter);
+    }
+
+    .stage--bleed .stage__title {
+      grid-area: 2 / 1;
+      padding-right: 0;
+    }
+
+    .stage--bleed .stage__text {
+      grid-area: 3 / 1;
+      padding-right: 0;
+      padding-bottom: 96px;
+    }
+  }
+</style>

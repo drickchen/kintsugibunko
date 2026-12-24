@@ -5,8 +5,8 @@ const lang = getLang(Astro.url);
 const t = useT(lang);
 ---
 
-<section id="letter" class="letter" aria-labelledby="letter-title">
-  <div class="container letter__inner">
+<section id="letter" class="letter themed" aria-labelledby="letter-title">
+  <div class="letter__inner">
     <div class="letter__intro">
       <h2 id="letter-title" class="letter__title">{t.newsletter}</h2>
       <p class="letter__lead">{t.newsletterLead}</p>
@@ -43,96 +43,80 @@ const t = useT(lang);
 
 <style>
   .letter {
-    background: var(--color-panel);
+    --bg: var(--color-ink);
+    --fg: var(--color-page);
+    padding: 72px var(--gutter) 40px;
   }
 
   .letter__inner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px 56px;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding-block: 56px;
-  }
-
-  .letter__intro {
-    flex: 1 1 280px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid;
+    gap: 32px 64px;
+    align-items: end;
   }
 
   .letter__title {
     font-family: var(--font-serif);
     font-weight: 500;
-    font-size: 22px;
-    line-height: 1.5;
-    letter-spacing: calc(0.2em * var(--track));
-  }
-
-  .letter__lead {
-    font-size: var(--fs-body);
-    line-height: 1.8;
-    color: var(--color-body);
+    font-size: 30px;
+    line-height: 1.6;
+    letter-spacing: calc(0.16em * var(--track));
   }
 
   .letter__form {
-    flex: 1 1 360px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
     align-items: flex-end;
+    border-bottom: 1px solid var(--color-gold);
   }
 
   .letter__field {
-    flex: 1 1 220px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .letter__field label {
-    font-size: var(--fs-caption);
-    line-height: 1.6;
-    letter-spacing: calc(0.12em * var(--track));
-    color: var(--color-muted);
+    display: block;
+    font-size: 14px;
   }
 
   .letter__field input {
-    min-height: var(--button-h);
-    padding: 0 14px;
-    border: 1px solid var(--color-input-border);
+    width: 100%;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
     border-radius: 0;
-    background: var(--color-white);
+    background: none;
+    color: inherit;
     font-family: inherit;
-    font-size: 16px;
-    color: var(--color-ink);
+    font-size: 18px;
   }
 
   .letter__field input::placeholder {
-    color: #8a8273;
-  }
-
-  .letter__field input:focus {
-    outline: 2px solid var(--color-gold-text);
-    outline-offset: 0;
-    border-color: var(--color-ink);
+    color: #a9a294;
+    opacity: 1;
   }
 
   .letter__form button {
-    min-height: var(--button-h);
-    padding: 0 28px;
-    border: none;
+    min-height: 56px;
+    padding: 0 0 0 24px;
+    border: 0;
     border-radius: 0;
-    background: var(--color-ink);
-    color: var(--color-page);
+    background: none;
+    color: inherit;
     font-family: inherit;
-    font-size: var(--fs-ui);
+    font-size: 16px;
     letter-spacing: calc(0.16em * var(--track));
+    white-space: nowrap;
     cursor: pointer;
   }
 
   .letter__form button:hover {
-    background: #3a3630;
+    text-decoration: underline;
+    text-underline-offset: 8px;
+  }
+
+  @media (min-width: 760px) {
+    .letter__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    }
   }
 </style>

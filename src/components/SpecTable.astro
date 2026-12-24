@@ -9,9 +9,9 @@ const { rows } = Astro.props;
 const t = useT(getLang(Astro.url));
 ---
 
-<section class="book-section" aria-labelledby="specs-title">
-  <h2 id="specs-title" class="book-section__title">{t.specs}</h2>
-  <dl class="specs">
+<section class="specs" aria-labelledby="specs-title">
+  <h2 id="specs-title" class="section-title">{t.specs}</h2>
+  <dl class="specs__list">
     {
       rows.map((r) => (
         <div class="specs__row">
@@ -25,22 +25,28 @@ const t = useT(getLang(Astro.url));
 
 <style>
   .specs {
+    display: grid;
+    gap: 24px clamp(32px, 6vw, 104px);
+    padding: 0 var(--gutter) clamp(72px, 9vw, 128px);
+  }
+
+  .specs__list {
     margin: 0;
   }
 
   .specs__row {
     display: grid;
-    grid-template-columns: 5.4em minmax(0, 1fr);
+    grid-template-columns: 6.4em minmax(0, 1fr);
     gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--color-rule);
+    padding: 7px 0;
+    break-inside: avoid;
     font-size: var(--fs-small);
-    line-height: 1.7;
+    line-height: 1.8;
   }
 
   .specs__row dt {
     color: var(--color-muted);
-    letter-spacing: calc(0.16em * var(--track));
+    letter-spacing: calc(0.1em * var(--track));
   }
 
   .specs__row dd {
@@ -52,5 +58,16 @@ const t = useT(getLang(Astro.url));
     display: inline-block;
     padding-block: 10px;
     margin-block: -10px;
+  }
+
+  @media (min-width: 1000px) {
+    .specs {
+      grid-template-columns: 9em minmax(0, 1fr);
+    }
+
+    .specs__list {
+      columns: 2;
+      column-gap: 64px;
+    }
   }
 </style>

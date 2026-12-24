@@ -6,7 +6,7 @@ import LangSwitch from './LangSwitch.astro';
 const t = useT(getLang(Astro.url));
 ---
 
-<footer class="site-footer">
+<footer class="site-footer themed">
   <div class="container site-footer__inner">
     <div class="site-footer__brand">
       <span class="site-footer__name"><span lang="zh-Hant-TW">{SITE.name}</span><span lang="en">{SITE.nameEn}</span></span>
@@ -25,12 +25,8 @@ const t = useT(getLang(Astro.url));
 
 <style>
   .site-footer {
-    border-top: 1px solid var(--color-rule);
-  }
-
-  /* 首頁的頁尾緊接在電子報色塊之後，不需要分隔線 */
-  :global(body:has(#letter)) .site-footer {
-    border-top: 0;
+    --bg: var(--color-ink);
+    --fg: var(--color-page);
   }
 
   .site-footer__inner {
@@ -42,7 +38,6 @@ const t = useT(getLang(Astro.url));
     padding-block: 44px 40px;
     font-size: var(--fs-small);
     line-height: 1.9;
-    color: var(--color-muted);
   }
 
   .site-footer__brand {
@@ -59,18 +54,14 @@ const t = useT(getLang(Astro.url));
     font-family: var(--font-serif);
     font-size: 16px;
     letter-spacing: calc(0.2em * var(--track));
-    color: var(--color-ink);
   }
 
   .site-footer__name [lang='en'] {
     font-size: 13px;
     letter-spacing: calc(0.14em * var(--track));
-    color: var(--color-muted);
   }
 
   .site-footer__mail {
-    color: var(--color-muted);
-    text-decoration-color: var(--color-gold);
     text-underline-offset: 4px;
     /* 讓信箱在手機上也好點 */
     display: inline-block;
@@ -102,11 +93,10 @@ const t = useT(getLang(Astro.url));
     align-items: center;
     min-height: var(--tap);
     text-decoration: none;
-    color: var(--color-muted);
   }
 
-  .site-footer__social a:hover,
-  .site-footer__mail:hover {
-    color: var(--color-gold-text);
+  .site-footer__social a:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
   }
 </style>

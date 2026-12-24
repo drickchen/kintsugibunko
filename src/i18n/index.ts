@@ -12,11 +12,11 @@ export const DEFAULT_LANG: Lang = 'zh';
 /** 需要網址前綴的語言 */
 export const PREFIXED_LANGS = LANGS.filter((l) => l !== DEFAULT_LANG);
 
-export const LOCALES: Record<Lang, { label: string; htmlLang: string; ogLocale: string }> = {
-  zh: { label: '中文', htmlLang: 'zh-Hant-TW', ogLocale: 'zh_TW' },
-  en: { label: 'English', htmlLang: 'en', ogLocale: 'en_US' },
-  ja: { label: '日本語', htmlLang: 'ja', ogLocale: 'ja_JP' },
-  ko: { label: '한국어', htmlLang: 'ko', ogLocale: 'ko_KR' },
+export const LOCALES: Record<Lang, { label: string; htmlLang: string; ogLocale: string; /** 書名、推薦語與目次可以直排 */ vertical: boolean }> = {
+  zh: { label: '中文', htmlLang: 'zh-Hant-TW', ogLocale: 'zh_TW', vertical: true },
+  en: { label: 'English', htmlLang: 'en', ogLocale: 'en_US', vertical: false },
+  ja: { label: '日本語', htmlLang: 'ja', ogLocale: 'ja_JP', vertical: true },
+  ko: { label: '한국어', htmlLang: 'ko', ogLocale: 'ko_KR', vertical: false },
 };
 
 const isPrefixed = (s: string): s is Lang => (PREFIXED_LANGS as readonly string[]).includes(s);
@@ -62,8 +62,6 @@ type Dict = {
   honeypot: string;
   email: string;
   subscribe: string;
-  count: (n: number) => string;
-  heroKicker: (date: string) => string;
   more: string;
   orderIndie: string;
   nextBook: string;
@@ -142,8 +140,6 @@ export const UI: Record<Lang, Dict> = {
     honeypot: '請勿填寫這一欄',
     email: '電子信箱',
     subscribe: '訂閱',
-    count: (n) => `共 ${n} 冊`,
-    heroKicker: (date) => `新書．${date}出版`,
     more: '了解更多',
     orderIndie: '到獨立書店訂購',
     nextBook: '下一本，還在裂開中。',
@@ -203,8 +199,6 @@ export const UI: Record<Lang, Dict> = {
     honeypot: 'Leave this field empty',
     email: 'Email',
     subscribe: 'Subscribe',
-    count: (n) => (n === 1 ? '1 title' : `${n} titles`),
-    heroKicker: (date) => `New · Published ${date}`,
     more: 'Learn more',
     orderIndie: 'Order from an indie bookshop',
     nextBook: 'The next one is still cracking.',
@@ -266,8 +260,6 @@ export const UI: Record<Lang, Dict> = {
     honeypot: 'この欄には入力しないでください',
     email: 'メールアドレス',
     subscribe: '登録する',
-    count: (n) => `全 ${n} 冊`,
-    heroKicker: (date) => `新刊・${date}刊行`,
     more: '詳しく見る',
     orderIndie: '独立書店で注文する',
     nextBook: '次の一冊は、ただいまひび割れ中。',
@@ -328,8 +320,6 @@ export const UI: Record<Lang, Dict> = {
     honeypot: '이 칸은 비워 두세요',
     email: '이메일',
     subscribe: '구독',
-    count: (n) => `총 ${n}권`,
-    heroKicker: (date) => `신간 · ${date} 출간`,
     more: '자세히 보기',
     orderIndie: '독립서점에서 주문하기',
     nextBook: '다음 책은 아직 금이 가는 중입니다.',

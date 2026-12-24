@@ -1,113 +1,165 @@
 ---
-import { getLang, useT } from '../i18n';
+/**
+ * 目次。中文、日文的短條目排成直排書的目次頁，由右讀到左；
+ * 有說明文字的條目（分輯）與其他語言維持橫排。
+ */
+import { LOCALES, getLang, useT } from '../i18n';
 
 type Item = string | { label?: string; title: string; desc?: string };
 interface Props {
   groups: { heading: string; items: Item[] }[];
 }
 const { groups } = Astro.props;
-const { numeral } = useT(getLang(Astro.url));
+const lang = getLang(Astro.url);
+const { numeral } = useT(lang);
 
-const normalized = groups.map((g) => ({
-  heading: g.heading,
-  items: g.items.map((item, i) =>
+const normalized = groups.map((g) => {
+  const items = g.items.map((item, i) =>
     typeof item === 'string'
       ? { label: numeral(i + 1), title: item, desc: undefined }
       : { label: item.label ?? numeral(i + 1), title: item.title, desc: item.desc },
-  ),
-}));
-const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
+  );
+  const rich = items.some((i) => i.desc);
+  return { heading: g.heading, items, rich, vertical: !rich && LOCALES[lang].vertical };
+});
 ---
 
-<section class="book-section toc" aria-labelledby={id}>
+<div class="toc">
   {
-    normalized.map((g, gi) => (
-      <>
-        <h2 id={gi === 0 ? id : undefined} class="book-section__title">
-          {g.heading}
-        </h2>
-        <ol class="toc__list">
+    normalized.map((g) => (
+      <section class:list={['toc__group', { 'toc__group--vertical': g.vertical, 'toc__group--rich': g.rich }]}>
+        <h2 class="section-title">{g.heading}</h2>
+        <ol class:list={['toc__list', { vertical: g.vertical }]}>
           {g.items.map((item) => (
-            <li class:list={['toc__row', { 'toc__row--rich': item.desc }]}>
+            <li>
               <span class="toc__label">{item.label}</span>
-              {item.desc ? (
-                <span class="toc__body">
-                  <span class="toc__title">{item.title}</span>
-                  <span class="toc__desc">{item.desc}</span>
-                </span>
-              ) : (
-                <span>{item.title}</span>
-              )}
+              <span class="toc__title">{item.title}</span>
+              {item.desc && <span class="toc__desc">{item.desc}</span>}
             </li>
           ))}
         </ol>
-      </>
+      </section>
     ))
   }
-</section>
+</div>
 
 <style>
-  /* 整個區塊共用一條欄線，讓「十一」和「圖版一」對齊 */
   .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px clamp(32px, 6vw, 104px);
+    padding: 0 var(--gutter) clamp(72px, 9vw, 128px);
+  }
+
+  .toc__group {
+    flex: 1 1 320px;
+    min-width: 0;
     display: grid;
-    grid-template-columns: minmax(3.2em, max-content) minmax(0, 1fr);
-    column-gap: 12px;
-  }
-
-  .toc > :global(h2) {
-    grid-column: 1 / -1;
-  }
-
-  .toc > :global(h2 + ol + h2) {
-    padding-top: 22px;
+    align-content: start;
+    gap: 24px;
   }
 
   .toc__list {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: subgrid;
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  .toc__row {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: subgrid;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--color-rule);
-    font-size: var(--fs-small);
-    line-height: 1.6;
-  }
-
-  .toc__row--rich {
-    padding: 14px 0;
+    font-family: var(--font-serif);
   }
 
   .toc__label {
-    font-family: var(--font-serif);
-    color: var(--color-gold-text);
-    letter-spacing: calc(0.08em * var(--track));
+    color: var(--color-muted);
     white-space: nowrap;
   }
 
-  .toc__body {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  /* 橫排短條目 */
+  .toc__group:not(.toc__group--vertical, .toc__group--rich) li {
+    display: grid;
+    grid-template-columns: 4em minmax(0, 1fr);
+    padding: 7px 0;
+    font-size: 18px;
+    line-height: 1.5;
   }
 
-  .toc__title {
-    font-family: var(--font-serif);
+  /* 直排目次：一條一欄，欄間一條細線 */
+  .toc__group--vertical {
+    justify-items: end;
+  }
+
+  .toc__group--vertical .toc__list {
+    max-width: 100%;
+    font-size: clamp(16px, 1.55vw, 22px);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+  }
+
+  .toc__group--vertical li {
+    display: flex;
+    gap: 1em;
+    padding: 0.4em clamp(3px, 1vw, 16px);
+    border-left: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+
+  .toc__group--vertical li:last-child {
+    border-left: 0;
+  }
+
+  .toc__group--vertical .toc__label {
+    min-height: 3em;
+  }
+
+  /* 很窄的手機，十一欄要排得進一個畫面 */
+  @media (max-width: 374px) {
+    .toc__group--vertical .toc__list {
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .toc__group--vertical li {
+      padding-inline: 2px;
+    }
+  }
+
+  /* 分輯：每一輯一列 */
+  .toc__group--rich {
+    flex-basis: 100%;
+  }
+
+  .toc__group--rich li {
+    display: grid;
+    gap: 6px;
+    padding: 20px 0;
+  }
+
+  .toc__group--rich .toc__title {
     font-weight: 600;
-    font-size: 17px;
-    line-height: 1.6;
+    font-size: clamp(25px, 3vw, 44px);
+    line-height: 1.4;
   }
 
   .toc__desc {
-    font-size: var(--fs-small);
-    line-height: 1.8;
+    max-width: 34em;
+    font-family: var(--font-sans);
+    line-height: var(--lh-body);
     color: var(--color-body);
+  }
+
+  @media (min-width: 1000px) {
+    .toc__group--rich li {
+      grid-template-columns: 9em minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0 clamp(24px, 3vw, 56px);
+      align-items: baseline;
+    }
+
+    /* 附錄長、圖版短：各佔自己需要的寬度，像一頁攤開的目次 */
+    .toc:has(.toc__group--vertical) {
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+    }
+
+    .toc__group--vertical {
+      flex: 0 1 auto;
+    }
   }
 </style>

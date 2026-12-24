@@ -1,5 +1,6 @@
 ---
 import Button from './Button.astro';
+import TextLinks from './TextLinks.astro';
 import type { Book } from '../lib/books';
 import { getLang, useT } from '../i18n';
 
@@ -13,7 +14,7 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
 ---
 
 <section id="buy" class="buy" aria-labelledby="buy-title">
-  <h2 id="buy-title" class="buy__title">{t.buy}</h2>
+  <h2 id="buy-title" class="section-title">{t.buy}</h2>
   {buy.note && <p class="buy__note">{buy.note}</p>}
   <div class="buy__links">
     {
@@ -29,18 +30,9 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
       <div class="ebooks">
         <h3 class="ebooks__head">
           <span>{t.ebook}</span>
-          {ebookPrice && <span class="ebooks__price">NT${ebookPrice}</span>}
+          {ebookPrice && <span>NT${ebookPrice}</span>}
         </h3>
-        <ul class="ebooks__grid">
-          {ebooks.map(([name, href]) => (
-            <li>
-              <a class="ebooks__store" href={href}>
-                {name}
-                <span class="ebooks__arrow" aria-hidden="true">⇀</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <TextLinks links={ebooks.map(([label, href]) => ({ label, href }))} />
       </div>
     )
   }
@@ -58,25 +50,13 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
 
 <style>
   .buy {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    display: grid;
+    align-content: start;
+    gap: 20px;
     scroll-margin-top: 24px;
   }
 
-  .buy__title {
-    margin-bottom: 4px;
-    font-family: var(--font-serif);
-    font-weight: 500;
-    font-size: 18px;
-    line-height: 1.5;
-    letter-spacing: calc(0.24em * var(--track));
-  }
-
   .buy__note {
-    margin-bottom: 6px;
-    font-size: var(--fs-small);
-    line-height: 1.9;
     letter-spacing: var(--ls-body);
     color: var(--color-body);
   }
@@ -87,83 +67,21 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     gap: 12px;
   }
 
-  /* 電子書：小標接一條細線，下面是一格一格的書店 */
   .ebooks {
-    margin-top: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    margin-top: 12px;
   }
 
   .ebooks__head {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    font-family: var(--font-serif);
-    font-weight: 500;
-    font-size: var(--fs-small);
-    line-height: 1.5;
-    letter-spacing: calc(0.2em * var(--track));
-  }
-
-  .ebooks__head::after {
-    content: '';
-    flex: 1 1 auto;
-    height: 1px;
-    background: var(--color-rule);
-  }
-
-  .ebooks__price {
-    order: 2;
-    font-family: var(--font-sans);
+    gap: 1em;
     font-weight: 400;
-    font-size: var(--fs-caption);
+    font-size: var(--fs-small);
     letter-spacing: calc(0.08em * var(--track));
     color: var(--color-muted);
   }
 
-  .ebooks__head::after {
-    order: 1;
-  }
-
-  .ebooks__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .ebooks__store {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: var(--button-h);
-    padding: 0 16px;
-    border: 1px solid var(--color-rule);
-    background: var(--color-white);
-    font-size: var(--fs-ui);
-    letter-spacing: calc(0.1em * var(--track));
-    text-decoration: none;
-    color: var(--color-ink);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-
-  .ebooks__store:hover {
-    border-color: var(--color-ink);
-    background: var(--color-panel);
-    color: var(--color-ink);
-  }
-
-  .ebooks__arrow {
-    color: var(--color-gold);
-  }
-
   .buy__crowd {
-    margin-top: 4px;
-    font-size: var(--fs-caption);
+    font-size: var(--fs-small);
     line-height: 1.8;
     color: var(--color-muted);
   }
@@ -172,22 +90,5 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    color: var(--color-muted);
-  }
-
-  .buy__crowd a:hover {
-    color: var(--color-gold-text);
-  }
-
-  @media (min-width: 900px) {
-    .ebooks__grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 599px) {
-    .buy__crowd {
-      text-align: center;
-    }
   }
 </style>

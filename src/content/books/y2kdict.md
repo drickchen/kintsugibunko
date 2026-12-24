@@ -14,6 +14,11 @@ description: 史上第一本最ㄅㄧㄤˋ又最 LKK 的死語寶典。消化餅
 
 cover: ../../assets/covers/y2kdict.jpg
 cover_alt: 死語復興辭典書封：黑色皮革觸感精裝，書名燙金直排，右下角有磁碟片與沙漏圖樣
+cover_trim: true
+theme:
+  background: "#007070" # 老 Windows 桌面的藍綠色
+  text: light
+  cover: object
 
 binding: 精裝，皮革觸感書封燙金
 book_format: Hardcover
@@ -28,9 +33,7 @@ social:
 feature:
   blurb: 從 BBS、即時通和 Call 機年代撈回兩百五十多條過氣流行語，依部首筆畫排序，每一條都有正式釋義、例句、語源考據，外加一個「死語復興指數」。內容是荒謬的，形式是嚴肅的。
   meta: 消化餅 編．精裝燙金．13 × 19 公分．671 頁．NT$899
-  note: 嘖嘖集資圓滿結束，241 位支持者，達成 288%。
 
-toc_placement: after-specs
 toc:
   - heading: 附錄
     items:

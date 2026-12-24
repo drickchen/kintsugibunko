@@ -25,16 +25,8 @@ const { href = localizePath('/', getLang(Astro.url)), size = 'md' } = Astro.prop
     align-items: center;
     gap: 12px;
     min-height: var(--tap);
-    color: var(--color-ink);
+    color: inherit;
     text-decoration: none;
-  }
-
-  .brand:hover {
-    color: var(--color-ink);
-  }
-
-  .brand:hover .brand__en {
-    color: var(--color-gold-text);
   }
 
   .brand--sm {
@@ -60,7 +52,6 @@ const { href = localizePath('/', getLang(Astro.url)), size = 'md' } = Astro.prop
     font-size: 13px;
     line-height: 1;
     letter-spacing: calc(0.14em * var(--track));
-    color: var(--color-muted);
     white-space: nowrap;
     padding-top: 2px;
   }

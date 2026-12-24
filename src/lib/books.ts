@@ -67,9 +67,10 @@ export function getFeatured(books: Book[]): Book {
   return books.find((b) => b.data.featured) ?? books[0];
 }
 
-export function nextNo(books: Book[]): string {
-  const max = Math.max(0, ...books.map((b) => Number(b.data.no)));
-  return String(max + 1).padStart(3, '0');
+/** 書的底色與文字色，放在 style 上給 .themed 使用 */
+export function themeStyle(book: Book): string {
+  const { background, text } = book.data.theme;
+  return `--bg:${background};--fg:var(--color-${text === 'light' ? 'page' : 'ink'})`;
 }
 
 export const bookUrl = (book: Book) => localizePath(`/books/${book.id}/`, book.lang);

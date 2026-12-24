@@ -1,0 +1,34 @@
+---
+/**
+ * 一句話推薦。
+ * 注音（ㄅㄧㄤˋ）包起來，直排時聲調才會在正確的位置；
+ * 中文另外標出詞與詞之間的位置，換行時才不會把「理想」拆成兩行。
+ */
+import { getLang } from '../i18n';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const zh = getLang(Astro.url) === 'zh';
+const parts = text.split(/([ㄅ-ㄩ]+[ˊˇˋ˙])/);
+const segmenter = new Intl.Segmenter('zh-Hant-TW', { granularity: 'word' });
+const words = (s: string) => (zh ? [...segmenter.segment(s)].map((w) => w.segment) : [s]);
+const isPunctuation = (s: string) => /^[\p{P}\s]/u.test(s);
+---
+
+<span class:list={{ 'keep-words': zh }}>{
+  parts.map((p, i) =>
+    i % 2 ? (
+      <span class="bpmf">{p.slice(0, -1)}<i class="bpmf__tone">{p.slice(-1)}</i></span>
+    ) : (
+      words(p).map((w, j) => <Fragment>{j > 0 && !isPunctuation(w) && <wbr />}{w}</Fragment>)
+    ),
+  )
+}</span>
+
+<style>
+  .keep-words {
+    word-break: keep-all;
+  }
+</style>

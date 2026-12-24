@@ -19,6 +19,10 @@ interface Props {
   /** JSON-LD 字串，由 src/lib/seo.ts 的 graph() 產生 */
   jsonLd?: string;
   noindex?: boolean;
+  /** 頁首的底色與文字色（themeStyle 的結果），和下方的書連成一片 */
+  headerStyle?: string;
+  /** 手機瀏覽器網址列的顏色 */
+  themeColor?: string;
 }
 const {
   title,
@@ -30,6 +34,8 @@ const {
   bookMeta,
   jsonLd,
   noindex = false,
+  headerStyle,
+  themeColor = '#FAF8F3',
 } = Astro.props;
 
 const lang = getLang(Astro.url);
@@ -78,7 +84,7 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
     <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#FAF8F3" />
+    <meta name="theme-color" content={themeColor} />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:site_name" content={`${SITE.name} ${SITE.nameEn}`} />
@@ -113,7 +119,7 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
   </head>
   <body>
     <a class="skip-link" href="#main">{t.skip}</a>
-    <SiteHeader nav={nav} />
+    <SiteHeader nav={nav} style={headerStyle} />
     <main id="main">
       <slot />
     </main>
