@@ -1,0 +1,113 @@
+---
+/**
+ * 「下一本，還在裂開中。」：logo 的九塊碎片，捲到時裂開，滑鼠移上去拼回來。
+ * 碎片直接取自 mark.svg，換 logo 不用改這裡。
+ */
+import mark from '../assets/brand/mark.svg?raw';
+import { LOCALES, getLang, useT } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
+const pieces = [...mark.matchAll(/ d="([^"]+)"/g)].flatMap((m) => m[1].split(/(?=M)/).filter((s) => s.trim()));
+const transform = mark.match(/<g transform="([^"]+)"/)?.[1];
+/** 每一塊散開的位移與角度 */
+const scatter = [
+  [210, -150, 16], [-60, -40, -5], [-30, -20, -4],
+  [150, -10, 21], [-90, 130, -14], [120, 190, 12],
+  [330, 60, 27], [-230, 40, -19], [-150, 300, -11],
+];
+---
+
+<section class="next">
+  <svg class="next__mark" viewBox="-330 -260 1890 1760" fill="currentColor" aria-hidden="true">
+    {
+      pieces.map((d, i) => {
+        const [x, y, r] = scatter[i % scatter.length];
+        return (
+          <g class="next__piece" style={`--x:${x}px;--y:${y}px;--r:${r}deg`}>
+            <path transform={transform} d={d} />
+          </g>
+        );
+      })
+    }
+  </svg>
+  <p class:list={['next__line', { vertical: LOCALES[lang].vertical }]}>{t.nextBook}</p>
+</section>
+
+<style>
+  .next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px 40px;
+    padding: 72px var(--gutter);
+    overflow: hidden;
+  }
+
+  .next__mark {
+    justify-self: center;
+    width: min(100%, 640px);
+    height: auto;
+    overflow: visible;
+  }
+
+  .next__piece {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+  }
+
+  .next__line {
+    font-family: var(--font-serif);
+    font-size: clamp(21px, 2.6vw, 38px);
+    line-height: 1.7;
+    letter-spacing: calc(0.12em * var(--track));
+  }
+
+  /* 橫排的語言，手機上文字放到碎片下面 */
+  .next__line:not(.vertical) {
+    max-width: 9em;
+  }
+
+  @media (max-width: 759px) {
+    .next:has(.next__line:not(.vertical)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .next__line:not(.vertical) {
+      max-width: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .next__piece {
+      transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+      animation: crack linear backwards;
+    }
+
+    @supports (animation-timeline: view()) {
+      .next {
+        view-timeline: --next block;
+      }
+
+      .next__piece {
+        /* 不要和上面的 animation 寫在同一條，壓縮時會被併成瀏覽器不認得的縮寫 */
+        animation-timeline: --next;
+        animation-range: entry 60% contain 40%;
+      }
+    }
+  }
+
+  @media (hover: hover) {
+    .next:hover .next__piece {
+      animation: none;
+      transform: none;
+    }
+  }
+
+  @keyframes crack {
+    from {
+      transform: none;
+    }
+  }
+</style>

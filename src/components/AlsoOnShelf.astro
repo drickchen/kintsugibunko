@@ -1,6 +1,7 @@
 ---
+/** 單書頁最下方：其他的書，各自用自己的底色 */
 import Cover from './Cover.astro';
-import { bookUrl, type Book } from '../lib/books';
+import { bookUrl, themeStyle, type Book } from '../lib/books';
 import { getLang, useT } from '../i18n';
 
 interface Props {
@@ -12,86 +13,63 @@ const t = useT(getLang(Astro.url));
 
 {
   books.length > 0 && (
-    <section class="also" aria-labelledby="also-title">
-      <h2 id="also-title" class="also__title">{t.also}</h2>
-      <ul class="also__list">
-        {books.map((b) => (
-          <li>
-            <a class="also__item" href={bookUrl(b)}>
-              <span class="also__cover">
-                <Cover src={b.data.cover} alt={t.coverOf(b.data.title)} width={76} shadow="sm" />
-              </span>
-              <span class="also__text">
-                <span class="eyebrow">No.{b.data.no}{t.sep}{b.data.category}</span>
-                <span class="also__name">{b.data.title}</span>
-                <span class="also__line">{b.data.shelf_line}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+    <section class="also" aria-label={t.also}>
+      {books.map((b) => (
+        <a class="also__item themed" style={themeStyle(b)} href={bookUrl(b)}>
+          <span class="also__text">
+            <span class="also__label">{t.also}</span>
+            <span class="also__name">{b.data.title}</span>
+            <span class="also__line">{b.data.shelf_line}</span>
+          </span>
+          <span class="also__cover">
+            <Cover src={b.data.cover} alt={t.coverOf(b.data.title)} width={260} sizes="(max-width: 759px) 34vw, 260px" />
+          </span>
+        </a>
+      ))}
     </section>
   )
 }
 
 <style>
-  .also {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .also__title {
-    font-family: var(--font-serif);
-    font-weight: 500;
-    font-size: 18px;
-    line-height: 1.5;
-    letter-spacing: calc(0.24em * var(--track));
-  }
-
-  .also__list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px 32px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .also__item {
-    display: flex;
-    gap: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(34vw, 260px);
+    gap: 24px clamp(24px, 6vw, 104px);
     align-items: center;
-    min-height: var(--tap);
+    padding: 56px var(--gutter);
     text-decoration: none;
   }
 
-  .also__cover {
-    flex: 0 0 76px;
-    width: 76px;
+  .also__item:focus-visible {
+    outline-offset: -6px;
   }
 
   .also__text {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .also__label {
+    font-size: 14px;
+    letter-spacing: calc(0.1em * var(--track));
   }
 
   .also__name {
     font-family: var(--font-serif);
     font-weight: 600;
-    font-size: 17px;
-    line-height: 1.5;
-    letter-spacing: calc(0.06em * var(--track));
+    font-size: clamp(25px, 4.4vw, 64px);
+    line-height: 1.3;
+    letter-spacing: calc(0.04em * var(--track));
+    text-wrap: balance;
   }
 
   .also__item:hover .also__name {
-    color: var(--color-gold-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
 
-  .also__line {
-    font-size: var(--fs-small);
-    line-height: 1.7;
-    color: var(--color-body);
+  .also__cover {
+    display: block;
   }
 </style>

@@ -13,6 +13,10 @@ description: 沒資格灌你勵志毒雞湯，只有厭世厭自己和滿溢的�
 
 cover: ../../assets/covers/lowvalley.jpg
 cover_alt: 人生低谷觀光指南書封：一個彎著腰、戴著耳機的男孩，背上站著一隻黑貓，書名以手寫字橫過畫面
+theme:
+  background: "#f6f6f6" # 與封面底色相同
+  text: dark
+  cover: bleed
 
 binding: 文庫本（二刷販售中）
 book_format: Paperback
@@ -23,7 +27,6 @@ ebook_price: 199
 isbn: 978-626-99195-0-5
 eisbn: 978-626-99195-1-2
 
-toc_placement: before-buy
 toc:
   - heading: 三輯
     items:

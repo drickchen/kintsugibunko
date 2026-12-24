@@ -9,8 +9,6 @@ const t = useT(lang);
 
 <Base title={t.thanksTitle} description={t.thanksDescription} noindex>
   <div class="container thanks">
-    <p class="eyebrow">{t.newsletter}</p>
-    <div class="gold-rule" aria-hidden="true"></div>
     <h1 class="thanks__title">{t.thanksHeading}</h1>
     <p class="thanks__text">
       {t.thanksBefore}<span lang="en" class="nowrap">You've got mail</span>{t.thanksAfter}
@@ -23,7 +21,7 @@ const t = useT(lang);
 
 <style>
   .thanks {
-    max-width: 560px;
+    width: min(100%, calc(560px + 2 * var(--gutter)));
     min-height: 70vh;
     display: flex;
     flex-direction: column;
@@ -32,14 +30,10 @@ const t = useT(lang);
     padding-block: 64px 96px;
   }
 
-  .thanks .gold-rule {
-    width: 44px;
-  }
-
   .thanks__title {
     font-family: var(--font-serif);
     font-weight: 500;
-    font-size: 26px;
+    font-size: clamp(26px, 3vw, 38px);
     line-height: 1.4;
     letter-spacing: calc(0.1em * var(--track));
   }

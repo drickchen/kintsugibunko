@@ -58,44 +58,62 @@ img {
 }
 
 a {
-  color: var(--color-ink);
+  color: inherit;
 }
 
 a:hover {
-  color: var(--color-gold-text);
+  color: var(--hover, var(--color-gold-text));
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-gold-text);
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
 .container {
   width: 100%;
-  max-width: var(--content-max);
-  margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
-/* 金色標題短線 */
-.gold-rule {
-  width: 56px;
-  height: 1px;
-  background: var(--color-gold);
+/* 有自己底色的區塊：書的舞台、頁首、頁尾 */
+.themed {
+  --hover: currentColor;
+  background: var(--bg);
+  color: var(--fg);
 }
 
-/* 編號、小標籤 */
-.eyebrow {
-  font-size: var(--fs-caption);
-  line-height: 1.6;
-  letter-spacing: calc(0.24em * var(--track));
-  color: var(--color-gold-text);
+/* 直排 */
+.vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
 }
 
-/* 帶金色底線的文字連結 */
+/* 直排的大寫縮寫：字母站直 */
+.vertical .acronym {
+  text-orientation: upright;
+  letter-spacing: 0;
+}
+
+/* 直排注音的聲調：瀏覽器會把它轉九十度，四聲變二聲，所以改放回右側 */
+.vertical .bpmf {
+  letter-spacing: 0;
+}
+
+.vertical .bpmf__tone {
+  display: inline-block;
+  writing-mode: horizontal-tb;
+  position: relative;
+  left: 0.6em;
+  top: -0.4em;
+  width: 0.5em;
+  height: 0;
+  line-height: 0;
+  font-style: normal;
+}
+
+/* 文字連結 */
 .text-link {
   text-decoration-line: underline;
-  text-decoration-color: var(--color-gold);
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
@@ -103,9 +121,9 @@ a:hover {
 .section-title {
   font-family: var(--font-serif);
   font-weight: 500;
-  font-size: 28px;
-  line-height: 1.4;
-  letter-spacing: calc(0.24em * var(--track));
+  font-size: 24px;
+  line-height: 1.5;
+  letter-spacing: calc(0.16em * var(--track));
 }
 
 .visually-hidden {
@@ -134,18 +152,4 @@ a:hover {
 .skip-link:focus {
   top: 8px;
   color: var(--color-page);
-}
-
-/* 單書頁的資料區塊：上緣一條金色細線 */
-.book-section {
-  border-top: 1px solid var(--color-gold);
-}
-
-.book-section__title {
-  padding: 18px 0 8px;
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: 18px;
-  line-height: 1.5;
-  letter-spacing: calc(0.24em * var(--track));
 }

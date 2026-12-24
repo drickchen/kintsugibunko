@@ -33,6 +33,18 @@ const books = defineCollection({
       cover: image(),
       cover_alt: z.string(),
 
+      /** 這本書在網站上的樣子：首頁區塊、單書頁上半部、分享預覽圖都用這組設定 */
+      theme: z
+        .object({
+          /** 底色。cover 用 bleed 時，請填封面圖本身的底色 */
+          background: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+          /** 底色上的文字：light 淺色字、dark 深色字 */
+          text: z.enum(['light', 'dark']),
+          /** object：封面當成一本實體書擺出來；bleed：封面融進底色，佔滿半個畫面 */
+          cover: z.enum(['object', 'bleed']),
+        })
+        .default({ background: '#f2eee5', text: 'dark', cover: 'object' }),
+
       binding: z.string().optional(),
       /** 給搜尋引擎的裝幀類型：Hardcover 精裝、Paperback 平裝 */
       book_format: z.enum(['Hardcover', 'Paperback']).optional(),
@@ -54,7 +66,6 @@ const books = defineCollection({
         .object({
           blurb: z.string(),
           meta: z.string(),
-          note: z.string().optional(),
         })
         .optional(),
 
@@ -62,8 +73,6 @@ const books = defineCollection({
       toc: z
         .array(z.object({ heading: z.string(), items: z.array(tocItem) }))
         .default([]),
-      /** 目次放在「哪裡買」之前（before-buy）或書籍資料之後（after-specs） */
-      toc_placement: z.enum(['before-buy', 'after-specs']).default('after-specs'),
 
       buy: z.object({
         note: z.string().optional(),
@@ -105,7 +114,7 @@ const translations = defineCollection({
     size: z.string().optional(),
     entries: z.string().optional(),
     feature: z
-      .object({ blurb: z.string(), meta: z.string(), note: z.string().optional() })
+      .object({ blurb: z.string(), meta: z.string() })
       .optional(),
     toc: z.array(z.object({ heading: z.string(), items: z.array(tocItem) })).optional(),
     buy: z

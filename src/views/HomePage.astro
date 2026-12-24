@@ -1,98 +1,78 @@
 ---
 import Base from '../layouts/Base.astro';
-import FeaturedBook from '../components/FeaturedBook.astro';
-import BookCard from '../components/BookCard.astro';
-import ShelfPlaceholder from '../components/ShelfPlaceholder.astro';
+import BookStage from '../components/BookStage.astro';
+import NextBook from '../components/NextBook.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
-import { getBooks, getFeatured, nextNo } from '../lib/books';
+import { getBooks, getFeatured, themeStyle } from '../lib/books';
 import { organizationLd, websiteLd, itemListLd, graph } from '../lib/seo';
 import { SITE } from '../site.config';
-import { getLang, useT } from '../i18n';
+import { LOCALES, getLang, useT } from '../i18n';
 
 const lang = getLang(Astro.url);
 const t = useT(lang);
 const books = await getBooks(lang);
 const featured = getFeatured(books);
+const others = books.filter((b) => b !== featured);
 const jsonLd = graph(organizationLd(Astro.site!, lang), websiteLd(Astro.site!, lang), itemListLd(books, Astro.site!, lang));
 ---
 
-<Base description={t.about} nav="home" jsonLd={jsonLd}>
+<Base
+  description={t.about}
+  nav="home"
+  jsonLd={jsonLd}
+  headerStyle={themeStyle(featured)}
+  themeColor={featured.data.theme.background}
+>
   <h1 class="visually-hidden">{SITE.name} {SITE.nameEn}</h1>
-  <FeaturedBook book={featured} />
+  <BookStage book={featured} first />
 
-  <section id="books" class="container shelf" aria-labelledby="books-title">
-    <div class="shelf__head">
-      <h2 id="books-title" class="section-title">{t.books}</h2>
-      <p class="shelf__count">{t.count(books.length)}</p>
-    </div>
-    <div class="shelf__grid">
-      {books.map((book) => <BookCard book={book} />)}
-      <ShelfPlaceholder no={nextNo(books)} />
-    </div>
-  </section>
+  <div id="books">
+    {others.map((book) => <BookStage book={book} />)}
+    <NextBook />
+  </div>
 
   <section id="about" class="about" aria-labelledby="about-title">
-    <div class="container about__inner">
-      <h2 id="about-title" class="section-title">{t.aboutTitle}</h2>
-      <p class="about__text">{t.about}</p>
-    </div>
+    <h2 id="about-title" class:list={['about__title', { vertical: LOCALES[lang].vertical }]}>{t.navAbout ?? t.aboutTitle}</h2>
+    <p class="about__text">{t.about}</p>
   </section>
 
   <NewsletterForm />
 </Base>
 
 <style>
-  .shelf {
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-    padding-block: 88px 96px;
-  }
-
-  .shelf__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--color-rule);
-  }
-
-  .shelf__count {
-    font-size: var(--fs-small);
-    letter-spacing: calc(0.1em * var(--track));
-    color: var(--color-muted);
-  }
-
-  .shelf__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 48px 40px;
-  }
-
   .about {
-    border-top: 1px solid var(--color-rule);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 24px clamp(20px, 5vw, 88px);
+    padding: 40px var(--gutter) clamp(88px, 10vw, 140px);
   }
 
-  .about__inner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px 72px;
-    align-items: baseline;
-    padding-block: 80px;
-  }
-
-  .about__inner h2 {
-    flex: 0 0 auto;
+  .about__title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.9;
+    letter-spacing: calc(0.3em * var(--track));
   }
 
   .about__text {
-    flex: 1 1 360px;
-    max-width: 36em;
+    max-width: 27em;
     font-family: var(--font-serif);
-    font-size: 18px;
-    line-height: 2;
-    color: var(--color-about);
+    font-size: clamp(22px, 2.9vw, 42px);
+    line-height: 1.8;
+    letter-spacing: calc(0.02em * var(--track));
+  }
+
+  /* 外語的介紹比較長，字小一點 */
+  :global(html:not([lang|='zh'])) .about__text {
+    max-width: 34em;
+    font-size: clamp(20px, 2.1vw, 30px);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 759px) {
+    .about:has(.about__title:not(.vertical)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

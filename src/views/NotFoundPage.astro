@@ -16,7 +16,6 @@ const t = useT(lang);
         <path class="nf__seam" d="M-4 70 L96 52 L138 64 L244 34"></path>
       </svg>
     </div>
-    <div class="gold-rule" aria-hidden="true"></div>
     <h1 class="nf__title">{t.notFoundHeading}</h1>
     <p class="nf__text">{t.notFoundText}</p>
     <div class="nf__action">
@@ -27,7 +26,7 @@ const t = useT(lang);
 
 <style>
   .nf {
-    max-width: 560px;
+    width: min(100%, calc(560px + 2 * var(--gutter)));
     min-height: 70vh;
     display: flex;
     flex-direction: column;
@@ -44,7 +43,7 @@ const t = useT(lang);
   .nf__num p {
     font-family: var(--font-serif);
     font-weight: 400;
-    font-size: 112px;
+    font-size: clamp(112px, 16vw, 200px);
     line-height: 1;
     letter-spacing: calc(0.06em * var(--track));
   }
@@ -67,14 +66,10 @@ const t = useT(lang);
     stroke-width: 1.6;
   }
 
-  .nf .gold-rule {
-    width: 44px;
-  }
-
   .nf__title {
     font-family: var(--font-serif);
     font-weight: 500;
-    font-size: 26px;
+    font-size: clamp(26px, 3vw, 38px);
     line-height: 1.4;
     letter-spacing: calc(0.1em * var(--track));
   }

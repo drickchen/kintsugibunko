@@ -8,14 +8,14 @@ interface Props {
   /** 顯示寬度上限（CSS px），用來決定輸出的圖片尺寸 */
   width: number;
   sizes?: string;
-  shadow?: 'lg' | 'md' | 'sm';
   eager?: boolean;
   class?: string;
 }
-const { src, alt, width, sizes, shadow = 'md', eager = false, class: className } = Astro.props;
+const { src, alt, width, sizes, eager = false, class: className } = Astro.props;
 
-// 一倍與兩倍螢幕各一張，不超過原圖寬度
-const widths = [...new Set([width, width * 2].map((w) => Math.min(w, src.width)))];
+// 去背的封面（webp、png）備援格式要用 png，才留得住透明
+// 手機、一倍與兩倍螢幕各一張，不超過原圖寬度
+const widths = [...new Set([Math.round(width / 2), width, width * 2].map((w) => Math.min(w, src.width)))];
 ---
 
 <Picture
@@ -24,11 +24,11 @@ const widths = [...new Set([width, width * 2].map((w) => Math.min(w, src.width))
   widths={widths}
   sizes={sizes ?? `${width}px`}
   formats={['webp']}
-  fallbackFormat="jpg"
+  fallbackFormat={src.format === 'jpg' ? 'jpg' : 'png'}
   quality={82}
   loading={eager ? 'eager' : 'lazy'}
   fetchpriority={eager ? 'high' : undefined}
-  class:list={['cover', `cover--${shadow}`, className]}
+  class:list={['cover', className]}
 />
 
 <style>
@@ -38,17 +38,5 @@ const widths = [...new Set([width, width * 2].map((w) => Math.min(w, src.width))
     height: auto;
     aspect-ratio: 631 / 891;
     object-fit: cover;
-  }
-
-  .cover--lg {
-    box-shadow: var(--shadow-cover-lg);
-  }
-
-  .cover--md {
-    box-shadow: var(--shadow-cover-md);
-  }
-
-  .cover--sm {
-    box-shadow: var(--shadow-cover-sm);
   }
 </style>
