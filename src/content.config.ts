@@ -32,8 +32,6 @@ const books = defineCollection({
 
       cover: image(),
       cover_alt: z.string(),
-      /** 封面照片邊緣有白邊時設 true，顯示時裁掉外圍約 1% */
-      cover_trim: z.boolean().default(false),
 
       /** 這本書在網站上的樣子：首頁區塊、單書頁上半部、分享預覽圖都用這組設定 */
       theme: z

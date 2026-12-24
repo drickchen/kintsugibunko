@@ -24,14 +24,7 @@ export const GET: APIRoute = async ({ props }) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(background.slice(i, i + 2), 16));
   const PANEL = { r, g, b };
 
-  const source = sharp(coverPath);
-  if (book.data.cover_trim) {
-    // 裁掉照片邊緣的白邊，比例和網頁上相同
-    const { width: w = 0, height: h = 0 } = await sharp(coverPath).metadata();
-    const [x, y] = [Math.round(w * 0.012), Math.round(h * 0.01)];
-    source.extract({ left: x, top: y, width: w - 2 * x, height: h - 2 * y });
-  }
-  const cover = await source.resize({ height: COVER_H }).jpeg({ quality: 95 }).toBuffer();
+  const cover = await sharp(coverPath).resize({ height: COVER_H }).png().toBuffer();
   const { width: cw = 0 } = await sharp(cover).metadata();
   const left = Math.round((W - cw) / 2);
   const top = Math.round((H - COVER_H) / 2);

@@ -13,6 +13,7 @@ interface Props {
 }
 const { src, alt, width, sizes, eager = false, class: className } = Astro.props;
 
+// 去背的封面（webp、png）備援格式要用 png，才留得住透明
 // 手機、一倍與兩倍螢幕各一張，不超過原圖寬度
 const widths = [...new Set([Math.round(width / 2), width, width * 2].map((w) => Math.min(w, src.width)))];
 ---
@@ -23,7 +24,7 @@ const widths = [...new Set([Math.round(width / 2), width, width * 2].map((w) => 
   widths={widths}
   sizes={sizes ?? `${width}px`}
   formats={['webp']}
-  fallbackFormat="jpg"
+  fallbackFormat={src.format === 'jpg' ? 'jpg' : 'png'}
   quality={82}
   loading={eager ? 'eager' : 'lazy'}
   fetchpriority={eager ? 'high' : undefined}

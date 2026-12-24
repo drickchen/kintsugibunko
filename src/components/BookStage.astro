@@ -46,7 +46,7 @@ const links = page
 >
   <Title id={`stage-${book.id}`} class:list={['stage__title', { vertical }]}>{d.title}</Title>
   <p class:list={['stage__hook', { vertical, 'stage__hook--long': LOCALES[book.lang].vertical && d.hook.length > 45 }]}><HookText text={d.hook} /></p>
-  <CoverWrap class:list={['stage__cover', { 'stage__cover--trim': d.cover_trim }]} {...wrapProps}>
+  <CoverWrap class="stage__cover" {...wrapProps}>
     <Cover
       src={d.cover}
       alt={d.cover_alt}
@@ -120,15 +120,8 @@ const links = page
   }
 
   .stage--object .stage__cover {
-    overflow: hidden;
-    /* 桌面視窗那種硬邊的影子 */
-    box-shadow: 14px 16px 0 color-mix(in srgb, var(--bg) 62%, #000);
-  }
-
-  .stage__cover--trim :global(img) {
-    width: 102.4%;
-    max-width: none;
-    margin: -1.1% -1.2%;
+    /* 桌面視窗那種硬邊的影子，沿著去背後的書形 */
+    filter: drop-shadow(14px 16px 0 color-mix(in srgb, var(--bg) 62%, #000));
   }
 
   /* 橫排（英文、韓文） */

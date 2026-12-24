@@ -21,7 +21,7 @@ const t = useT(getLang(Astro.url));
             <span class="also__name">{b.data.title}</span>
             <span class="also__line">{b.data.shelf_line}</span>
           </span>
-          <span class:list={['also__cover', { 'also__cover--trim': b.data.cover_trim }]}>
+          <span class="also__cover">
             <Cover src={b.data.cover} alt={t.coverOf(b.data.title)} width={260} sizes="(max-width: 759px) 34vw, 260px" />
           </span>
         </a>
@@ -71,12 +71,5 @@ const t = useT(getLang(Astro.url));
 
   .also__cover {
     display: block;
-    overflow: hidden;
-  }
-
-  .also__cover--trim :global(img) {
-    width: 102.4%;
-    max-width: none;
-    margin: -1.1% -1.2%;
   }
 </style>
