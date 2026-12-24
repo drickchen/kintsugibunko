@@ -3,6 +3,7 @@
  * 目次。中文、日文的短條目排成直排書的目次頁，由右讀到左；
  * 有說明文字的條目（分輯）與其他語言維持橫排。
  */
+import TypesetText from './TypesetText.astro';
 import { LOCALES, getLang, useT } from '../i18n';
 
 type Item = string | { label?: string; title: string; desc?: string };
@@ -33,7 +34,7 @@ const normalized = groups.map((g) => {
           {g.items.map((item) => (
             <li>
               <span class="toc__label">{item.label}</span>
-              <span class="toc__title">{item.title}</span>
+              <span class="toc__title"><TypesetText text={item.title} /></span>
               {item.desc && <span class="toc__desc">{item.desc}</span>}
             </li>
           ))}

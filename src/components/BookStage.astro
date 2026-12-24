@@ -5,7 +5,7 @@
  * 長相由書籍資料的 theme 決定：object 是擺一本實體書，bleed 是封面融進底色。
  */
 import Cover from './Cover.astro';
-import HookText from './HookText.astro';
+import TypesetText from './TypesetText.astro';
 import TextLinks from './TextLinks.astro';
 import { bookUrl, byline, dateLabel, themeStyle, type Book } from '../lib/books';
 import { LOCALES, useT } from '../i18n';
@@ -45,7 +45,7 @@ const links = page
   aria-labelledby={`stage-${book.id}`}
 >
   <Title id={`stage-${book.id}`} class:list={['stage__title', { vertical }]}>{d.title}</Title>
-  <p class:list={['stage__hook', { vertical, 'stage__hook--long': LOCALES[book.lang].vertical && d.hook.length > 45 }]}><HookText text={d.hook} /></p>
+  <p class:list={['stage__hook', { vertical, 'stage__hook--long': LOCALES[book.lang].vertical && d.hook.length > 45 }]}><TypesetText text={d.hook} /></p>
   <CoverWrap class="stage__cover" {...wrapProps}>
     <Cover
       src={d.cover}

@@ -88,6 +88,12 @@ a:hover {
   text-orientation: mixed;
 }
 
+/* 直排的大寫縮寫：字母站直 */
+.vertical .acronym {
+  text-orientation: upright;
+  letter-spacing: 0;
+}
+
 /* 直排注音的聲調：瀏覽器會把它轉九十度，四聲變二聲，所以改放回右側 */
 .vertical .bpmf {
   letter-spacing: 0;
