@@ -69,6 +69,10 @@ type Dict = {
   buy: string;
   ebook: string;
   specs: string;
+  aboutAuthor: string;
+  excerpt: string;
+  praise: string;
+  reviews: string;
   also: string;
   home: string;
   notFoundTitle: string;
@@ -147,6 +151,10 @@ export const UI: Record<Lang, Dict> = {
     buy: '哪裡買',
     ebook: '電子書',
     specs: '書籍資料',
+    aboutAuthor: '作者介紹',
+    excerpt: '章節試閱',
+    praise: '名家推薦',
+    reviews: '書評分享',
     also: '也在書架上',
     home: '回首頁',
     notFoundTitle: '這一頁不見了',
@@ -206,6 +214,10 @@ export const UI: Record<Lang, Dict> = {
     buy: 'Where to buy',
     ebook: 'E-book',
     specs: 'Book details',
+    aboutAuthor: 'About the author',
+    excerpt: 'An excerpt',
+    praise: 'Praise',
+    reviews: 'Reader reviews',
     also: 'Also on the shelf',
     home: 'Back to home',
     notFoundTitle: 'This page has gone missing',
@@ -267,6 +279,10 @@ export const UI: Record<Lang, Dict> = {
     buy: '購入先',
     ebook: '電子書籍',
     specs: '書誌情報',
+    aboutAuthor: '著者紹介',
+    excerpt: '試し読み',
+    praise: '推薦の言葉',
+    reviews: '読者の声',
     also: '本棚にはこちらも',
     home: 'トップページへ',
     notFoundTitle: 'このページは見つかりません',
@@ -327,6 +343,10 @@ export const UI: Record<Lang, Dict> = {
     buy: '구입처',
     ebook: '전자책',
     specs: '도서 정보',
+    aboutAuthor: '저자 소개',
+    excerpt: '미리 읽기',
+    praise: '추천사',
+    reviews: '독자 서평',
     also: '서가의 다른 책',
     home: '홈으로',
     notFoundTitle: '이 페이지가 사라졌습니다',

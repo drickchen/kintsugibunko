@@ -9,6 +9,8 @@ const tocItem = z.union([
     label: z.string().optional(),
     title: z.string(),
     desc: z.string().optional(),
+    /** 這一輯收錄的篇名 */
+    essays: z.array(z.string()).optional(),
   }),
 ]);
 
@@ -74,6 +76,33 @@ const books = defineCollection({
         .array(z.object({ heading: z.string(), items: z.array(tocItem) }))
         .default([]),
 
+      /** 作者介紹：一行一句，照片可省略 */
+      author_bio: z
+        .object({
+          lines: z.array(z.string()),
+          photo: image().optional(),
+          photo_alt: z.string().optional(),
+        })
+        .optional(),
+
+      /** 章節試閱：text 段落之間空一行 */
+      excerpt: z
+        .object({
+          title: z.string(),
+          text: z.string(),
+          image: image().optional(),
+          image_alt: z.string().optional(),
+        })
+        .optional(),
+
+      /** 名家推薦 */
+      praise: z.array(z.object({ by: z.string(), text: z.string() })).default([]),
+
+      /** 讀者書評，href 是原文連結 */
+      reviews: z
+        .array(z.object({ by: z.string(), text: z.string(), href: z.string().url().optional() }))
+        .default([]),
+
       buy: z.object({
         note: z.string().optional(),
         links: z
@@ -89,6 +118,10 @@ const books = defineCollection({
         crowdfunding: z
           .object({ note: z.string(), href: z.string().url(), label: z.string() })
           .optional(),
+        /** 書店進貨的聯絡窗口 */
+        trade: z
+          .object({ note: z.string(), href: z.string().url(), label: z.string() })
+          .optional(),
       }),
     }),
 });
@@ -97,6 +130,7 @@ const books = defineCollection({
  * 書籍的外語譯文：src/content/translations/<語言>/<書的檔名>.md。
  * 只需要寫要翻譯的欄位，沒寫的欄位（價格、ISBN、連結等）沿用中文原檔；
  * 整個檔案都沒有的話，該語言的頁面會直接顯示中文內容。
+ * 章節試閱、名家推薦、讀者書評只出現在中文頁，有譯文檔的語言不會顯示。
  */
 const translations = defineCollection({
   loader: glob({ pattern: '*/*.md', base: './src/content/translations' }),
@@ -117,6 +151,7 @@ const translations = defineCollection({
       .object({ blurb: z.string(), meta: z.string() })
       .optional(),
     toc: z.array(z.object({ heading: z.string(), items: z.array(tocItem) })).optional(),
+    author_bio: z.object({ lines: z.array(z.string()), photo_alt: z.string().optional() }).optional(),
     buy: z
       .object({
         note: z.string().optional(),
@@ -125,6 +160,7 @@ const translations = defineCollection({
         /** 電子書通路的譯名：中文原檔的名稱 → 這個語言的名稱，沒列到的維持原名 */
         ebooks: z.record(z.string(), z.string()).optional(),
         crowdfunding: z.object({ note: z.string(), label: z.string() }).optional(),
+        trade: z.object({ note: z.string(), label: z.string() }).optional(),
       })
       .optional(),
   }),

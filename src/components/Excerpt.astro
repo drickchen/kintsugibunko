@@ -1,0 +1,92 @@
+---
+/** 章節試閱：用書自己的底色，像翻開其中一頁 */
+import { Picture } from 'astro:assets';
+import type { Book } from '../lib/books';
+import { getLang, useT } from '../i18n';
+
+interface Props {
+  excerpt: NonNullable<Book['data']['excerpt']>;
+  style: string;
+}
+const { excerpt, style } = Astro.props;
+const t = useT(getLang(Astro.url));
+const paragraphs = excerpt.text.trim().split(/\n\s*\n/);
+---
+
+<section class="excerpt themed" style={style} aria-labelledby="excerpt-title">
+  <div class="excerpt__head">
+    <h2 id="excerpt-title" class="section-title">{t.excerpt}</h2>
+    <h3 class="excerpt__title">{excerpt.title}</h3>
+    {
+      excerpt.image && (
+        <Picture
+          src={excerpt.image}
+          alt={excerpt.image_alt ?? ''}
+          widths={[480, excerpt.image.width]}
+          sizes="(max-width: 999px) 90vw, 36vw"
+          formats={['webp']}
+          fallbackFormat="png"
+          quality={82}
+          loading="lazy"
+          class="excerpt__image"
+        />
+      )
+    }
+  </div>
+  <div class="excerpt__text">
+    {paragraphs.map((p) => <p>{p}</p>)}
+  </div>
+</section>
+
+<style>
+  .excerpt {
+    display: grid;
+    gap: 40px clamp(32px, 6vw, 104px);
+    margin-bottom: clamp(72px, 9vw, 128px);
+    padding: clamp(64px, 8vw, 112px) var(--gutter);
+  }
+
+  .excerpt__head {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+  }
+
+  .excerpt__title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(36px, 5vw, 72px);
+    line-height: 1.3;
+    letter-spacing: calc(0.04em * var(--track));
+  }
+
+  .excerpt__image {
+    width: 100%;
+    max-width: 560px;
+    /* 插畫的紙張底色融進區塊底色 */
+    mix-blend-mode: multiply;
+  }
+
+  .excerpt__text {
+    display: grid;
+    gap: 1.2em;
+    max-width: 36em;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    line-height: 2.1;
+    letter-spacing: var(--ls-body);
+  }
+
+  @media (min-width: 1000px) {
+    .excerpt {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+
+    .excerpt__head {
+      position: sticky;
+      background: var(--bg); /* sticky 會自成一層，要有底色插畫才混得進去 */
+      top: 48px;
+      align-self: start;
+    }
+  }
+</style>

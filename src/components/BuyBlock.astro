@@ -2,14 +2,17 @@
 import Button from './Button.astro';
 import TextLinks from './TextLinks.astro';
 import type { Book } from '../lib/books';
-import { getLang, useT } from '../i18n';
+import { LOCALES, getLang, useT } from '../i18n';
 
 interface Props {
   buy: Book['data']['buy'];
   ebookPrice?: number;
 }
 const { buy, ebookPrice } = Astro.props;
-const t = useT(getLang(Astro.url));
+const lang = getLang(Astro.url);
+const t = useT(lang);
+// 中文、日文的句子與連結之間不空格
+const space = LOCALES[lang].vertical ? '' : ' ';
 const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
 ---
 
@@ -37,13 +40,16 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     )
   }
   {
-    buy.crowdfunding && (
-      <p class="buy__crowd">
-        {buy.crowdfunding.note}
-        <a class="text-link" href={buy.crowdfunding.href}>
-          {buy.crowdfunding.label}
-        </a>
-      </p>
+    [buy.crowdfunding, buy.trade].map(
+      (extra) =>
+        extra && (
+          <p class="buy__extra">
+            {extra.note}{space}
+            <a class="text-link" href={extra.href}>
+              {extra.label}
+            </a>
+          </p>
+        ),
     )
   }
 </section>
@@ -80,13 +86,13 @@ const ebooks = buy.ebooks ? Object.entries(buy.ebooks) : [];
     color: var(--color-muted);
   }
 
-  .buy__crowd {
+  .buy__extra {
     font-size: var(--fs-small);
     line-height: 1.8;
     color: var(--color-muted);
   }
 
-  .buy__crowd a {
+  .buy__extra a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
