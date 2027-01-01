@@ -5,6 +5,9 @@ import BookStage from '../components/BookStage.astro';
 import BuyBlock from '../components/BuyBlock.astro';
 import SpecTable from '../components/SpecTable.astro';
 import TocList from '../components/TocList.astro';
+import AuthorBio from '../components/AuthorBio.astro';
+import Excerpt from '../components/Excerpt.astro';
+import Voices from '../components/Voices.astro';
 import AlsoOnShelf from '../components/AlsoOnShelf.astro';
 import { byline, specRows, bookUrl, themeStyle, type Book } from '../lib/books';
 import { getImage } from 'astro:assets';
@@ -56,6 +59,10 @@ const jsonLd = graph(
   </div>
 
   {d.toc.length > 0 && <TocList groups={d.toc} />}
+  {d.excerpt && <Excerpt excerpt={d.excerpt} style={themeStyle(book)} />}
+  {d.praise.length > 0 && <Voices id="praise" title={t.praise} voices={d.praise} />}
+  {d.reviews.length > 0 && <Voices id="reviews" title={t.reviews} voices={d.reviews} />}
+  {d.author_bio && <AuthorBio bio={d.author_bio} />}
   <SpecTable rows={specRows(book)} />
   <AlsoOnShelf books={others} />
 </Base>

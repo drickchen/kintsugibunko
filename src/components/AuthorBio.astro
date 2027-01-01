@@ -1,0 +1,68 @@
+---
+/** 作者介紹：一行一句，旁邊放照片 */
+import { Picture } from 'astro:assets';
+import type { Book } from '../lib/books';
+import { getLang, useT } from '../i18n';
+
+interface Props {
+  bio: NonNullable<Book['data']['author_bio']>;
+}
+const { bio } = Astro.props;
+const t = useT(getLang(Astro.url));
+---
+
+<section class:list={['bio', { 'bio--photo': bio.photo }]} aria-labelledby="bio-title">
+  <div class="bio__text">
+    <h2 id="bio-title" class="section-title">{t.aboutAuthor}</h2>
+    <div class="bio__lines">
+      {bio.lines.map((l) => <p>{l}</p>)}
+    </div>
+  </div>
+  {
+    bio.photo && (
+      <Picture
+        src={bio.photo}
+        alt={bio.photo_alt ?? ''}
+        widths={[480, 800, bio.photo.width]}
+        sizes="(max-width: 999px) 90vw, 50vw"
+        formats={['webp']}
+        fallbackFormat="jpg"
+        quality={82}
+        loading="lazy"
+        class="bio__photo"
+      />
+    )
+  }
+</section>
+
+<style>
+  .bio {
+    display: grid;
+    gap: 40px clamp(32px, 6vw, 104px);
+    align-items: center;
+    padding: 0 var(--gutter) clamp(72px, 9vw, 128px);
+  }
+
+  .bio__text {
+    display: grid;
+    gap: 24px;
+  }
+
+  .bio__lines {
+    display: grid;
+    gap: 0.5em;
+    line-height: 1.7;
+    letter-spacing: var(--ls-body);
+    color: var(--color-body);
+  }
+
+  .bio__photo {
+    width: 100%;
+  }
+
+  @media (min-width: 1000px) {
+    .bio--photo {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+  }
+</style>

@@ -22,7 +22,7 @@ function localize(book: BookEntry, lang: Lang, tr?: TranslationEntry): Book {
   if (!tr) return { ...book, lang, content: book };
 
   const base = book.data;
-  const { buy: trBuy, ...fields } = tr.data;
+  const { buy: trBuy, author_bio: trBio, ...fields } = tr.data;
   const translated = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
 
   const buy: BookEntry['data']['buy'] = {
@@ -35,11 +35,21 @@ function localize(book: BookEntry, lang: Lang, tr?: TranslationEntry): Book {
         Object.entries(base.buy.ebooks).map(([name, href]) => [trBuy?.ebooks?.[name] ?? name, href]),
       ),
     crowdfunding: base.buy.crowdfunding && { ...base.buy.crowdfunding, ...trBuy?.crowdfunding },
+    trade: base.buy.trade && { ...base.buy.trade, ...trBuy?.trade },
   };
 
   return {
     ...book,
-    data: { ...base, ...translated, buy },
+    data: {
+      ...base,
+      ...translated,
+      buy,
+      author_bio: base.author_bio && { ...base.author_bio, ...trBio },
+      // 這三項是中文原文，不放進外語頁面
+      excerpt: undefined,
+      praise: [],
+      reviews: [],
+    },
     lang,
     originalTitle: tr.data.title && tr.data.title !== base.title ? base.title : undefined,
     content: tr.body?.trim() ? tr : book,
